@@ -130,7 +130,7 @@
     const cards = show.map(card);
     if (state.view === "grid" && show.length > 6 && !state.q && !state.wish) cards.splice(6, 0, ad);
     grid.innerHTML = list.length ? cards.join("") : `<div class="empty"><b>조건에 맞는 상품이 없어요</b>필터를 줄이거나 다른 검색어로 찾아보세요.
-      <div class="sugg">${["가방", "로퍼", "니트", "블랙", "골드"].map(k => `<a href="shop.html?q=${k}">${k}</a>`).join("")}</div>
+      <div class="sugg">${["가방", "로퍼", "니트", "블랙", "골드"].map(k => `<a href="search.html?q=${k}">${k}</a>`).join("")}</div>
       <button class="btn-line" data-untag="all">조건 초기화</button></div>`;
 
     // 더 보기

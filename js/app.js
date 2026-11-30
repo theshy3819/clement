@@ -104,7 +104,7 @@
         <div class="promo"><a class="logo-chip" href="index.html" aria-label="CLEMENT 홈">${MONO}</a>
           <span data-promo></span><a class="btn" data-promo-btn href="signup.html">회원가입</a></div>
         <div class="search">
-          <form action="shop.html" role="search">${I.search}
+          <form action="search.html" role="search">${I.search}
             <label class="sr" for="q">상품 검색</label>
             <input id="q" name="q" type="search" placeholder="상품과 카테고리를 검색해보세요." value="${esc(q.get("q") || "")}" autocomplete="off"></form>
           <a class="icon-btn" href="cart.html" aria-label="장바구니">${I.bag}<span class="dot" data-cart></span></a>
