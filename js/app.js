@@ -199,7 +199,7 @@
   }
 
   /* ---- 가로 스크롤 영역: 마우스로 잡아 끌기 + 관성 ---- */
-  const SCROLLERS = ".hscroll, .chips, .tabs, .hero-track, .colors";
+  const SCROLLERS = ".hscroll, .chips, .tabs, .hero-track, .gal-track, .colors";
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   function dragScroll() {
@@ -242,7 +242,7 @@
       dragging = false; swallow = true; setTimeout(() => swallow = false, 80);
       if (e.timeStamp - lastT > 80) v = 0;             // 멈췄다가 놓으면 관성 없음
       v = Math.max(-2.5, Math.min(2.5, v));            // 관성으로 밀리는 거리 상한 (약 650px)
-      if (t.classList.contains("hero-track")) {        // 히어로는 한 장 단위로 넘긴다
+      if (t.matches(".hero-track, .gal-track")) {      // 히어로·갤러리는 한 장 단위로 넘긴다
         const w = t.clientWidth, cur = startL / w;
         const moved = t.scrollLeft - startL, flick = Math.abs(v) > 0.4 ? Math.sign(v) : 0;
         const dir = flick || (Math.abs(moved) > w * 0.2 ? Math.sign(moved) : 0);
