@@ -277,7 +277,9 @@
     });
   }
 
-  window.KL = { arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
+  // 시안용 샘플 혜택 기준: 추가 적립 기준 금액 · 추가 적립액 · 쿠폰 할인율 · 기본 적립률
+  const RULES = { BONUS: 500000, BONUS_PT: 5000, COUPON: 0.1, POINT: 0.01 };
+  window.KL = { RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
   shell(); bind(); syncBadges(); dragScroll();
   document.addEventListener("DOMContentLoaded", arrows);   // 페이지 스크립트가 본문을 그린 뒤 실행
 })();

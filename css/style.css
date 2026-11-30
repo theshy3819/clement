@@ -33,6 +33,7 @@ img { display: block; max-width: 100%; }
 ul { list-style: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[hidden] { display: none !important; }   /* display를 지정한 요소도 hidden 속성을 따르게 한다 */
 
 /* ---------- 컬럼 ---------- */
 .wrap {
@@ -407,6 +408,7 @@ a:hover .thumb img { transform: scale(1.04); }
 
 .toast { position: fixed; left: 50%; bottom: 84px; z-index: 90; max-width: 86vw; padding: 11px 18px; border-radius: 22px; background: rgba(17,17,17,.94); color: #fff; font-size: 13px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--ease); white-space: nowrap; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.wrap.has-buybar ~ .toast { bottom: 150px; }   /* 하단 구매·주문 막대를 가리지 않게 */
 
 /* ---------- SHOP ---------- */
 .page-hd { padding: 20px 16px 6px; }
@@ -521,6 +523,81 @@ a:hover .thumb img { transform: scale(1.04); }
 .qrow .brand, .qrow .pname { display: block; }
 .qrow .pname { display: -webkit-box; margin: 2px 0 4px; }
 .sheet .acts a { flex: 1; display: grid; place-items: center; height: 48px; border-radius: 10px; font-size: 14px; color: #555; }
+
+/* ---------- 주문 · 결제 / 주문 완료 ---------- */
+.steps .done { color: #777; }
+.steps .done b { background: var(--accent-soft); color: var(--accent); }
+
+.ck-items summary { display: flex; align-items: center; justify-content: space-between; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; list-style: none; }
+.ck-items summary::-webkit-details-marker { display: none; }
+.ck-items summary b { font-size: 12px; font-weight: 500; color: var(--sub); }
+.ck-items summary b::after { content: "▾"; margin-left: 8px; color: #111; }
+.ck-items[open] summary b::after { content: "▴"; }
+.ck-items li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.ck-items .thumb { flex: none; width: 60px; border-radius: 8px; }
+.ck-items li > div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ck-items .pname { -webkit-line-clamp: 1; }
+.ck-items li > b { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* 입력 */
+.fld { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.fld label { font-size: 13px; font-weight: 600; }
+.fld label em, .req { margin-left: 3px; font-style: normal; color: var(--hot); }
+.fld input, .fld select, .fld textarea, .pt-row input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #ddd; border-radius: 10px; background: #fff; font: inherit; font-size: 16px; color: #111; transition: border-color .15s, box-shadow .15s; }
+.fld textarea { height: auto; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+.fld input::placeholder, .fld textarea::placeholder { color: #bbb; }
+.fld input:focus, .fld select:focus, .fld textarea:focus, .pt-row input:focus { outline: none; border-color: #111; box-shadow: 0 0 0 3px rgba(17,17,17,.08); }
+.fld input[aria-invalid="true"] { border-color: #d92d20; }
+.fld input[hidden] { display: none; }
+.fld select + input { margin-top: 2px; }
+.err { font-size: 12px; color: #d92d20; }
+.err:empty { display: none; }
+.help { font-size: 12px; color: var(--sub); }
+.help:empty { display: none; }
+.with-btn { display: flex; gap: 8px; }
+.with-btn input { flex: 1; min-width: 0; }
+.btn-sm { flex: none; height: 48px; padding: 0 14px; border: 1px solid #111; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pt-row { align-items: flex-start; flex-direction: column; }
+.pt-row .with-btn { width: 100%; }
+.pt-row input { text-align: right; font-variant-numeric: tabular-nums; }
+#giftBox { margin: 4px 0 8px; }
+
+/* 결제 수단 */
+.pays { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.pay { position: relative; display: block; cursor: pointer; }
+.pay input { position: absolute; opacity: 0; }
+.pay span { display: flex; flex-direction: column; gap: 2px; padding: 14px; border: 1px solid #e5e5e5; border-radius: 12px; transition: border-color .15s, background .15s; }
+.pay b { font-size: 14px; }
+.pay small { font-size: 11px; color: var(--sub); }
+.pay input:checked + span { border-color: #111; background: #fafafa; box-shadow: inset 0 0 0 1px #111; }
+.pay input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 약관 */
+.agree input { flex: none; width: 20px; height: 20px; accent-color: #111; cursor: pointer; }
+.agree label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.agree .all { padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; }
+.agree li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 13px; color: #444; }
+.agree li em { margin-right: 6px; font-style: normal; font-weight: 700; color: var(--accent); }
+.agree li a { flex: none; font-size: 12px; color: var(--sub); text-decoration: underline; }
+.agree .err { margin-top: 10px; }
+
+/* 주문 완료 */
+.order-done { display: flex; flex-direction: column; align-items: center; padding: 36px 16px 28px; text-align: center; }
+.order-done .tick { color: var(--accent); }
+.order-done .tick circle { stroke-dasharray: 208; stroke-dashoffset: 208; animation: tickDraw .6s var(--ease) forwards; }
+.order-done .tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: tickDraw .4s var(--ease) .45s forwards; }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+.order-done h1 { margin: 16px 0 4px; font-size: 21px; letter-spacing: -.02em; }
+.order-done p { font-size: 13px; color: #666; }
+.ono { width: 100%; margin-top: 20px; padding: 6px 16px; border-radius: 12px; background: var(--bg); text-align: left; }
+.ono div, .kv div { display: flex; gap: 14px; padding: 10px 0; font-size: 13px; }
+.ono div + div, .kv div + div { border-top: 1px solid var(--line); }
+.ono dt, .kv dt { flex: none; width: 64px; color: var(--sub); }
+.ono dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv dd { color: #333; overflow-wrap: anywhere; }
+.done-acts { display: flex; gap: 8px; padding: 4px 16px 16px; }
+.done-acts a { flex: 1; margin: 0; padding: 14px 0; }
+@media (prefers-reduced-motion: reduce) { .order-done .tick circle, .order-done .tick path { stroke-dashoffset: 0; } }
 
 /* ---------- 상품 상세 ---------- */
 .crumb { display: flex; align-items: center; gap: 6px; padding: 12px 16px; font-size: 12px; color: var(--sub); }

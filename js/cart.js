@@ -2,7 +2,7 @@
 (() => {
   const { P, $, $$, won, esc, byId, I, cart, wish, toast, priceHtml, heartHtml, href } = KL;
   const main = $("main"), dim = $(".dim");
-  const BONUS = 500000, BONUS_PT = 5000, COUPON = 0.1;   // 시안용 샘플 혜택 기준
+  const { BONUS, BONUS_PT, COUPON, POINT } = KL.RULES;
   const SIZES = { "신발": [230, 240, 250, 260, 270, 280], "의류": ["S", "M", "L", "XL"] };
   const sizesOf = p => SIZES[p.cat] || ["FREE"];
   const soldOf = p => SIZES[p.cat] ? sizesOf(p)[p.rank % sizesOf(p).length] : null;   // 상세 페이지와 같은 샘플 품절 규칙
@@ -43,7 +43,7 @@
     const sum = fn => sel.reduce((a, i) => a + fn(byId(i.id)) * i.qty, 0);
     const goods = sum(p => p.orig || p.price), sub = sum(p => p.price), dealOff = goods - sub;
     const couponOff = coupon ? round10(sub * COUPON) : 0, total = sub - couponOff;
-    const bonus = sub >= BONUS, points = round10(total * 0.01) + (bonus ? BONUS_PT : 0);
+    const bonus = sub >= BONUS, points = round10(total * POINT) + (bonus ? BONUS_PT : 0);
     const nSel = sel.reduce((a, i) => a + i.qty, 0);
 
     main.innerHTML = `${steps(0)}
@@ -82,7 +82,7 @@
         <div class="tot"><span>총 결제 금액</span><span>${won(total)}</span></div>
         <div class="pt"><span>적립 예정</span><span>${won(points)}${bonus ? " (추가 적립 포함)" : ""}</span></div>
       </section>
-      <p class="note">디자인 시안입니다. 결제는 연동되어 있지 않으며 쿠폰·적립 기준은 샘플입니다.</p>
+      <p class="note">디자인 시안입니다. 실제로 결제되지 않으며 쿠폰·적립 기준은 샘플입니다.</p>
       ${row("함께 담으면 좋은 상품", "아직 담지 않은 인기 상품", reco, true)}${row("찜한 상품", "하트를 누른 상품", wished, true)}`;
 
     document.body.insertAdjacentHTML("beforeend", `<div class="buybar orderbar"><div class="tt"><small>${nSel}개 선택${dealOff + couponOff ? ` · ${won(dealOff + couponOff)} 할인` : ""}</small><b>${won(total)}</b></div>
@@ -144,7 +144,7 @@
     const back = e.target.id === "all" ? "#all" : `[data-ck="${e.target.dataset.ck}"]`;
     remember(); draw(); $(back)?.focus();
   });
-  document.addEventListener("click", e => { if (e.target.closest("#pay")) toast("시안이라 결제는 연동되어 있지 않아요"); });
+  document.addEventListener("click", e => { if (e.target.closest("#pay")) { remember(); location.href = "checkout.html"; } });
 
   draw();
 })();
