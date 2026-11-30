@@ -64,6 +64,8 @@
         <div class="auth-row"><label><input type="checkbox" id="keep" checked>로그인 상태 유지</label>
           <span><a href="#" data-soon="아이디 찾기">아이디 찾기</a> · <a href="#" data-soon="비밀번호 찾기">비밀번호 찾기</a></span></div>
         <button class="btn-dark big" type="submit">로그인</button>
+        <button class="btn-line demo" type="button" id="demo">데모 계정으로 둘러보기</button>
+        <p class="help demo-help">입력 없이 바로 로그인된 화면을 볼 수 있어요.</p>
       </form>
       ${social}
       <p class="auth-foot">아직 회원이 아니신가요? <a href="signup.html">회원가입</a></p>
@@ -71,6 +73,8 @@
       ${note}</div>`;
     const rules = { email: v => EMAIL.test(v.trim()) ? "" : "이메일 주소를 정확히 입력해 주세요.", pw: v => v.length >= 8 ? "" : "비밀번호는 8자 이상입니다." };
     liveCheck(rules); bindEyes();
+    // 데모 계정: 고정된 표시용 정보로 로그인 상태만 만든다 (실제 계정 · 비밀번호 없음)
+    $("#demo").addEventListener("click", () => { user.set({ name: "데모 회원", email: mask("demo@example.com") }); location.href = next; });
     $("#f").addEventListener("submit", e => {
       e.preventDefault();
       const bad = validate(rules);
