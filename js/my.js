@@ -42,7 +42,7 @@
         <div class="bar"><i style="width:${Math.max(4, pct)}%"></i></div>
         <div class="g-ft"><span>누적 구매 ${won(spent)}</span><a href="#" data-soon="등급 혜택">등급 혜택 ›</a></div></div>
       <ul class="my-stats"><li><a href="#coupons"><b>2장</b><span>쿠폰</span></a></li><li><a href="#" data-soon="적립금 내역"><b>${won(10000)}</b><span>적립금</span></a></li>
-        <li><a href="shop.html?wish=1"><b>${wished.length}개</b><span>찜</span></a></li><li><a href="cart.html"><b>${cart.count()}개</b><span>장바구니</span></a></li></ul>
+        <li><a href="wish.html"><b>${wished.length}개</b><span>찜</span></a></li><li><a href="cart.html"><b>${cart.count()}개</b><span>장바구니</span></a></li></ul>
     </section>
     <div class="band"></div>
 
@@ -61,11 +61,11 @@
       <a class="coupon alt" href="cart.html" style="margin:0"><span class="l"><small>GIFT SERVICE</small><b>선물 포장 무료</b><em>주문 시 선물 포장 선택</em></span><span class="r">사용<br>하기</span></a>
     </section>
 
-    ${wished.length ? `<div class="band"></div><section class="sec"><div class="sec-hd"><div><h2>찜한 상품</h2><p>${wished.length}개</p></div><a class="more" href="shop.html?wish=1">전체보기</a></div><div class="hscroll">${wished.slice(0, 8).map(mini).join("")}</div></section>` : ""}
+    ${wished.length ? `<div class="band"></div><section class="sec"><div class="sec-hd"><div><h2>찜한 상품</h2><p>${wished.length}개</p></div><a class="more" href="wish.html">전체보기</a></div><div class="hscroll">${wished.slice(0, 8).map(mini).join("")}</div></section>` : ""}
     ${seen.length ? `<div class="band"></div><section class="sec"><div class="sec-hd"><div><h2>최근 본 상품</h2></div></div><div class="hscroll">${seen.map(mini).join("")}</div></section>` : ""}
     <div class="band"></div>
 
-    ${group("쇼핑", [["주문 · 배송 내역", "", `${orders.length}건`], ["취소 · 교환 · 반품", ""], ["내 리뷰", ""], ["찜한 상품", "shop.html?wish=1", `${wished.length}개`], ["장바구니", "cart.html", `${cart.count()}개`]])}
+    ${group("쇼핑", [["주문 · 배송 내역", "", `${orders.length}건`], ["취소 · 교환 · 반품", ""], ["내 리뷰", ""], ["찜한 상품", "wish.html", `${wished.length}개`], ["장바구니", "cart.html", `${cart.count()}개`]])}
     ${group("계정", [["회원정보 수정", ""], ["배송지 관리", ""], ["알림 설정", ""]])}
     ${group("고객센터", [["1:1 문의", ""], ["자주 묻는 질문", ""], ["공지사항", ""]])}
     <div class="auth" style="padding-top:20px"><button class="btn-line" id="logout">로그아웃</button>

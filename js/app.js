@@ -143,7 +143,7 @@
         <header><strong>${WORD}</strong><button class="icon-btn" data-close aria-label="메뉴 닫기">${I.close}</button></header>
         <h6>CATEGORY</h6><ul>${CATS.map(c => `<li><a href="shop.html?cat=${c}">${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
         <h6>TYPE</h6><ul>${[...new Map(P.map(p => [p.type, p])).values()].map(p => `<li><a href="shop.html?type=${p.type}">${p.typeKr}<span>${p.cat}</span></a></li>`).join("")}</ul>
-        <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="shop.html?wish=1">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
+        <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="wish.html">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
         <h6>ACCOUNT</h6><ul data-account></ul>
       </aside>`);
 
@@ -198,7 +198,8 @@
       const w = e.target.closest("[data-wish]");
       if (w) { e.preventDefault(); const on = wish.toggle(w.dataset.wish);
         $$(`[data-wish="${w.dataset.wish}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-        toast(on ? "찜한 상품에 담았어요" : "찜을 해제했어요"); return; }
+        toast(on ? "찜한 상품에 담았어요" : "찜을 해제했어요");
+        document.dispatchEvent(new CustomEvent("wish-change", { detail: { id: w.dataset.wish, on } })); return; }
       if (e.target.closest("[data-logout]")) { e.preventDefault(); user.clear(); syncUser(); openDrawer(false); return toast("로그아웃했어요"); }
       const s = e.target.closest("[data-soon]");
       if (s) { e.preventDefault(); toast(`${s.dataset.soon} 기능은 준비 중입니다`); return; }
@@ -294,9 +295,44 @@
     });
   }
 
+  /* ---- 옵션 선택 시트 (여러 페이지 공용) ---- */
+  const SIZES = { "신발": [230, 240, 250, 260, 270, 280], "의류": ["S", "M", "L", "XL"] };
+  const sizesOf = p => SIZES[p.cat] || ["FREE"];
+  const soldOf = p => SIZES[p.cat] ? sizesOf(p)[p.rank % sizesOf(p).length] : null;   // 샘플 품절 규칙
+  let osheet = null, ojob = null;
+  function closeOpt(cancelled) {
+    const j = ojob; ojob = null;
+    osheet.classList.remove("show"); if (!$(".drawer.show")) $(".dim").classList.remove("show");
+    if (j && j.from && document.contains(j.from)) j.from.focus();
+    if (cancelled && j && j.cancel) j.cancel();
+  }
+  // o: { current, title, action, done(size), cancel(), from }
+  function optSheet(p, o) {
+    if (!osheet) {
+      document.body.insertAdjacentHTML("beforeend", '<div class="sheet osheet" role="dialog" aria-modal="true" aria-label="옵션 선택"></div>');
+      osheet = $(".osheet");
+      osheet.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b || !ojob) return;
+        if (b.hasAttribute("data-oclose")) return closeOpt(true);
+        if (b.dataset.osize) { ojob.size = b.dataset.osize; $$("[data-osize]", osheet).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); return; }
+        if (b.hasAttribute("data-odone")) { if (!ojob.size) return toast("사이즈를 선택해 주세요"); const j = ojob; closeOpt(false); j.done(String(j.size)); }
+      });
+      document.addEventListener("dim-click", () => { if (ojob) closeOpt(true); });
+    }
+    const many = sizesOf(p).length > 1;
+    ojob = { size: many ? (o.current == null ? null : String(o.current)) : "FREE", done: o.done, cancel: o.cancel, from: o.from };
+    osheet.innerHTML = `<header><b>${esc(o.title || "옵션 선택")}</b><button class="icon-btn" data-oclose aria-label="닫기">${I.close}</button></header>
+      <div class="qrow"><span class="thumb"><img src="${p.img}" alt=""></span><span><span class="brand">${esc(p.en)}</span><span class="pname">${esc(p.name)}</span>${priceHtml(p)}</span></div>
+      <h4>${p.cat === "신발" ? "사이즈 (mm)" : many ? "사이즈" : "옵션"}</h4>
+      <div class="sizes" role="radiogroup" aria-label="옵션">${sizesOf(p).map(s => { const on = String(s) === ojob.size;
+        return `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-osize="${s}" ${s === soldOf(p) && !on ? "disabled" : ""}>${s}</button>`; }).join("")}</div>
+      <div class="acts"><button data-oclose>취소</button><button class="pri" data-odone>${esc(o.action || "확인")}</button></div>`;
+    osheet.classList.add("show"); $(".dim").classList.add("show"); $("button", osheet).focus();
+  }
+
   // 시안용 샘플 혜택 기준: 추가 적립 기준 금액 · 추가 적립액 · 쿠폰 할인율 · 기본 적립률
   const RULES = { BONUS: 500000, BONUS_PT: 5000, COUPON: 0.1, POINT: 0.01 };
-  window.KL = { user, syncUser, RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
+  window.KL = { optSheet, sizesOf, soldOf, user, syncUser, RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
   shell(); bind(); syncBadges(); syncUser(); dragScroll();
   document.addEventListener("DOMContentLoaded", arrows);   // 페이지 스크립트가 본문을 그린 뒤 실행
 })();
