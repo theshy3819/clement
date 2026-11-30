@@ -176,5 +176,6 @@
     location.href = "complete.html";
   });
 
+  const me = KL.user.get(); if (me) $("#name").value = me.name;
   sync();
 })();

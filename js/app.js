@@ -54,6 +54,11 @@
     has: id => wish.all().includes(id),
     toggle(id) { const w = wish.all(); const i = w.indexOf(id); i < 0 ? w.push(id) : w.splice(i, 1); store.set("kl_wish", w); return i < 0; },
   };
+  const user = {
+    get: () => { const u = store.get("kl_user", null); return u && typeof u.name === "string" && u.name ? u : null; },
+    set: u => store.set("kl_user", { name: String(u.name).slice(0, 20), email: String(u.email || "").slice(0, 60) }),
+    clear: () => { try { localStorage.removeItem("kl_user"); } catch {} },
+  };
   const recent = {
     all: () => store.get("kl_recent", []).map(byId).filter(Boolean),
     push(id) { const r = store.get("kl_recent", []).filter(x => x !== id); r.unshift(id); store.set("kl_recent", r.slice(0, 8)); },
@@ -97,7 +102,7 @@
     wrap.insertAdjacentHTML("afterbegin", `
       <header class="hd">
         <div class="promo"><a class="logo-chip" href="index.html" aria-label="CLEMENT 홈">${MONO}</a>
-          <span>신규 가입하고 <b>1만원 적립금</b> 받자!</span><a class="btn" href="#" data-soon="회원가입">회원가입</a></div>
+          <span data-promo></span><a class="btn" data-promo-btn href="signup.html">회원가입</a></div>
         <div class="search">
           <form action="shop.html" role="search">${I.search}
             <label class="sr" for="q">상품 검색</label>
@@ -130,7 +135,7 @@
         <button data-open="drawer">${I.menu.replace(/22/g, "24")}메뉴</button>
         <a href="shop.html" class="${page === "shop" ? "on" : ""}">${I.grid}SHOP</a>
         <a href="cart.html" class="${page === "cart" ? "on" : ""}">${I.bag}장바구니<span class="dot" data-cart></span></a>
-        <a href="#" data-soon="마이페이지">${I.user}MY</a>
+        <a href="login.html" class="${page === "login" || page === "signup" ? "on" : ""}">${I.user}MY</a>
       </nav>
       <div class="fab"><a class="chat" href="#" data-soon="1:1 문의" aria-label="1:1 문의">${I.chat}</a><button class="top" aria-label="맨 위로">${I.up}</button></div>
       <div class="dim"></div>
@@ -139,6 +144,7 @@
         <h6>CATEGORY</h6><ul>${CATS.map(c => `<li><a href="shop.html?cat=${c}">${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
         <h6>TYPE</h6><ul>${[...new Map(P.map(p => [p.type, p])).values()].map(p => `<li><a href="shop.html?type=${p.type}">${p.typeKr}<span>${p.cat}</span></a></li>`).join("")}</ul>
         <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="shop.html?wish=1">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
+        <h6>ACCOUNT</h6><ul data-account></ul>
       </aside>`);
 
     rails();
@@ -153,7 +159,7 @@
           <p>가방부터 주얼리까지,<br><b>오래 곁에 두는 것들</b>을 고릅니다.</p></div>
         <div class="card cta"><h4>신규 회원 혜택</h4><small>지금 가입하면 <b>1만원 적립금</b></small>
           <ul class="perk"><li>첫 구매 쿠폰<b>10%</b></li><li>무료배송<b>전 상품</b></li><li>사이즈 교환<b>1회 무료</b></li></ul>
-          <a class="btn-dark" href="shop.html?deal=1">이달의 혜택 보기 →</a></div>
+          <a class="btn-dark" data-rail-cta href="signup.html">가입하고 혜택 받기 →</a></div>
         <div class="card"><h5>채널에서 소식 받기</h5><div class="sns">
           <a href="#" data-soon="카카오톡 채널" style="background:#ffe500;color:#111" aria-label="카카오톡 채널">K</a>
           <a href="#" data-soon="유튜브" style="background:#f00" aria-label="유튜브">▶</a>
@@ -167,6 +173,15 @@
           <a href="${href(fresh)}"><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>
         <a class="btn-talk" href="#" data-soon="카카오톡 문의"><i>K</i>카카오톡 문의</a>
       </div>`);
+  }
+
+  // 로그인 여부에 따라 상단 띠 · 메뉴 · 레일 문구를 바꾼다
+  function syncUser() {
+    const u = user.get(), promo = $("[data-promo]"), btn = $("[data-promo-btn]"), acc = $("[data-account]"), cta = $("[data-rail-cta]");
+    if (promo) promo.innerHTML = u ? `<b>${esc(u.name)}</b>님, 반가워요 · 적립금 10,000원` : "신규 가입하고 <b>1만원 적립금</b> 받자!";
+    if (btn) { btn.textContent = u ? "MY" : "회원가입"; btn.href = u ? "login.html" : "signup.html"; }
+    if (acc) acc.innerHTML = u ? '<li><a href="login.html">MY 페이지</a></li><li><a href="#" data-logout>로그아웃</a></li>' : '<li><a href="login.html">로그인</a></li><li><a href="signup.html">회원가입</a></li>';
+    if (cta) { cta.textContent = u ? "이달의 혜택 보기 →" : "가입하고 혜택 받기 →"; cta.href = u ? "shop.html?deal=1" : "signup.html"; }
   }
 
   function syncBadges() { const n = cart.count(); $$("[data-cart]").forEach(e => e.textContent = n || ""); }
@@ -183,6 +198,7 @@
       if (w) { e.preventDefault(); const on = wish.toggle(w.dataset.wish);
         $$(`[data-wish="${w.dataset.wish}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
         toast(on ? "찜한 상품에 담았어요" : "찜을 해제했어요"); return; }
+      if (e.target.closest("[data-logout]")) { e.preventDefault(); user.clear(); syncUser(); openDrawer(false); return toast("로그아웃했어요"); }
       const s = e.target.closest("[data-soon]");
       if (s) { e.preventDefault(); toast(`${s.dataset.soon} 기능은 준비 중입니다`); return; }
       if (e.target.closest('[data-open="drawer"]')) return openDrawer(true);
@@ -279,7 +295,7 @@
 
   // 시안용 샘플 혜택 기준: 추가 적립 기준 금액 · 추가 적립액 · 쿠폰 할인율 · 기본 적립률
   const RULES = { BONUS: 500000, BONUS_PT: 5000, COUPON: 0.1, POINT: 0.01 };
-  window.KL = { RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
-  shell(); bind(); syncBadges(); dragScroll();
+  window.KL = { user, syncUser, RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
+  shell(); bind(); syncBadges(); syncUser(); dragScroll();
   document.addEventListener("DOMContentLoaded", arrows);   // 페이지 스크립트가 본문을 그린 뒤 실행
 })();
