@@ -17,7 +17,10 @@ window.PRODUCTS = [
   "delta": 39,
   "isNew": false,
   "reviews": 15,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.25,
+  "fy": 0.528,
+  "fh": 0.724
  },
  {
   "id": "126517682",
@@ -36,7 +39,10 @@ window.PRODUCTS = [
   "delta": 33,
   "isNew": false,
   "reviews": 52,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.681,
+  "fh": 0.284
  },
  {
   "id": "125360542",
@@ -55,7 +61,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": true,
   "reviews": 89,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.25,
+  "fy": 0.773,
+  "fh": 0.254
  },
  {
   "id": "126509997",
@@ -74,7 +83,10 @@ window.PRODUCTS = [
   "delta": 5,
   "isNew": false,
   "reviews": 30,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.0,
+  "fy": 0.5,
+  "fh": 0.228
  },
  {
   "id": "126509999",
@@ -93,7 +105,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 67,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.0,
+  "fy": 0.501,
+  "fh": 0.233
  },
  {
   "id": "128685071",
@@ -112,7 +127,10 @@ window.PRODUCTS = [
   "delta": -2,
   "isNew": false,
   "reviews": 8,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.25,
+  "fy": 0.759,
+  "fh": 0.271
  },
  {
   "id": "119005247",
@@ -131,7 +149,10 @@ window.PRODUCTS = [
   "delta": 12,
   "isNew": false,
   "reviews": 45,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.252,
+  "fy": 0.769,
+  "fh": 0.259
  },
  {
   "id": "126552306",
@@ -150,7 +171,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": true,
   "reviews": 82,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.0,
+  "fy": 0.504,
+  "fh": 0.279
  },
  {
   "id": "127619651",
@@ -169,7 +193,10 @@ window.PRODUCTS = [
   "delta": -8,
   "isNew": false,
   "reviews": 23,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.0,
+  "fy": 0.708,
+  "fh": 0.226
  },
  {
   "id": "126552271",
@@ -188,7 +215,10 @@ window.PRODUCTS = [
   "delta": 3,
   "isNew": false,
   "reviews": 60,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.0,
+  "fy": 0.501,
+  "fh": 0.28
  },
  {
   "id": "126552285",
@@ -207,7 +237,10 @@ window.PRODUCTS = [
   "delta": 7,
   "isNew": false,
   "reviews": 97,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.0,
+  "fy": 0.503,
+  "fh": 0.289
  },
  {
   "id": "126510084",
@@ -226,7 +259,10 @@ window.PRODUCTS = [
   "delta": -4,
   "isNew": false,
   "reviews": 38,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.498,
+  "fh": 0.361
  },
  {
   "id": "125361009",
@@ -245,7 +281,10 @@ window.PRODUCTS = [
   "delta": 39,
   "isNew": true,
   "reviews": 75,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.0,
+  "fy": 0.612,
+  "fh": 0.358
  },
  {
   "id": "125360139",
@@ -264,7 +303,10 @@ window.PRODUCTS = [
   "delta": 33,
   "isNew": false,
   "reviews": 16,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.25,
+  "fy": 0.774,
+  "fh": 0.257
  },
  {
   "id": "124032518",
@@ -283,7 +325,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 53,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.25,
+  "fy": 0.769,
+  "fh": 0.267
  },
  {
   "id": "126517701",
@@ -302,7 +347,10 @@ window.PRODUCTS = [
   "delta": 5,
   "isNew": false,
   "reviews": 90,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.0,
+  "fy": 0.688,
+  "fh": 0.278
  },
  {
   "id": "126517685",
@@ -321,7 +369,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 31,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.692,
+  "fh": 0.265
  },
  {
   "id": "126517677",
@@ -340,7 +391,10 @@ window.PRODUCTS = [
   "delta": -2,
   "isNew": true,
   "reviews": 68,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.0,
+  "fy": 0.715,
+  "fh": 0.21
  },
  {
   "id": "126510086",
@@ -359,7 +413,10 @@ window.PRODUCTS = [
   "delta": 12,
   "isNew": false,
   "reviews": 9,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.0,
+  "fy": 0.498,
+  "fh": 0.376
  },
  {
   "id": "125360840",
@@ -378,7 +435,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 46,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.25,
+  "fy": 0.771,
+  "fh": 0.261
  },
  {
   "id": "85774426",
@@ -397,7 +457,10 @@ window.PRODUCTS = [
   "delta": -8,
   "isNew": false,
   "reviews": 83,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.0,
+  "fy": 0.496,
+  "fh": 0.605
  },
  {
   "id": "127046967",
@@ -416,7 +479,10 @@ window.PRODUCTS = [
   "delta": 3,
   "isNew": false,
   "reviews": 24,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.501,
+  "fh": 0.281
  },
  {
   "id": "126552301",
@@ -435,7 +501,10 @@ window.PRODUCTS = [
   "delta": 7,
   "isNew": true,
   "reviews": 61,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.0,
+  "fy": 0.501,
+  "fh": 0.285
  },
  {
   "id": "126552295",
@@ -454,7 +523,10 @@ window.PRODUCTS = [
   "delta": -4,
   "isNew": false,
   "reviews": 98,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.0,
+  "fy": 0.504,
+  "fh": 0.285
  },
  {
   "id": "126552292",
@@ -473,7 +545,10 @@ window.PRODUCTS = [
   "delta": 39,
   "isNew": false,
   "reviews": 39,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.0,
+  "fy": 0.503,
+  "fh": 0.294
  },
  {
   "id": "126552283",
@@ -492,7 +567,10 @@ window.PRODUCTS = [
   "delta": 33,
   "isNew": false,
   "reviews": 76,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.0,
+  "fy": 0.504,
+  "fh": 0.301
  },
  {
   "id": "126552277",
@@ -511,7 +589,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 17,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.5,
+  "fh": 0.278
  },
  {
   "id": "126552275",
@@ -530,7 +611,10 @@ window.PRODUCTS = [
   "delta": 5,
   "isNew": true,
   "reviews": 54,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.0,
+  "fy": 0.505,
+  "fh": 0.272
  },
  {
   "id": "126552276",
@@ -549,7 +633,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 91,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.0,
+  "fy": 0.5,
+  "fh": 0.265
  },
  {
   "id": "126517672",
@@ -568,7 +655,10 @@ window.PRODUCTS = [
   "delta": -2,
   "isNew": false,
   "reviews": 32,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.0,
+  "fy": 0.682,
+  "fh": 0.282
  },
  {
   "id": "125360796",
@@ -587,7 +677,10 @@ window.PRODUCTS = [
   "delta": 12,
   "isNew": false,
   "reviews": 69,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.25,
+  "fy": 0.772,
+  "fh": 0.255
  },
  {
   "id": "125360735",
@@ -606,7 +699,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 10,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.502,
+  "fh": 0.3
  },
  {
   "id": "125360721",
@@ -625,7 +721,10 @@ window.PRODUCTS = [
   "delta": -8,
   "isNew": true,
   "reviews": 47,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.25,
+  "fy": 0.771,
+  "fh": 0.264
  },
  {
   "id": "125360226",
@@ -644,7 +743,10 @@ window.PRODUCTS = [
   "delta": 3,
   "isNew": false,
   "reviews": 84,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.25,
+  "fy": 0.769,
+  "fh": 0.26
  },
  {
   "id": "125357313",
@@ -663,7 +765,10 @@ window.PRODUCTS = [
   "delta": 7,
   "isNew": false,
   "reviews": 25,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.25,
+  "fy": 0.776,
+  "fh": 0.251
  },
  {
   "id": "124286940",
@@ -682,7 +787,10 @@ window.PRODUCTS = [
   "delta": -4,
   "isNew": false,
   "reviews": 62,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.25,
+  "fy": 0.773,
+  "fh": 0.249
  },
  {
   "id": "124196076",
@@ -701,7 +809,10 @@ window.PRODUCTS = [
   "delta": 39,
   "isNew": false,
   "reviews": 99,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.0,
+  "fy": 0.503,
+  "fh": 0.262
  },
  {
   "id": "124032015",
@@ -720,7 +831,10 @@ window.PRODUCTS = [
   "delta": 33,
   "isNew": true,
   "reviews": 40,
-  "stock": 5
+  "stock": 5,
+  "ar": 1.25,
+  "fy": 0.774,
+  "fh": 0.255
  },
  {
   "id": "124031542",
@@ -739,7 +853,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 77,
-  "stock": 2
+  "stock": 2,
+  "ar": 1.25,
+  "fy": 0.492,
+  "fh": 0.434
  },
  {
   "id": "124031216",
@@ -758,7 +875,10 @@ window.PRODUCTS = [
   "delta": 5,
   "isNew": false,
   "reviews": 18,
-  "stock": 4
+  "stock": 4,
+  "ar": 1.25,
+  "fy": 0.488,
+  "fh": 0.416
  },
  {
   "id": "119004269",
@@ -777,7 +897,10 @@ window.PRODUCTS = [
   "delta": 0,
   "isNew": false,
   "reviews": 55,
-  "stock": 1
+  "stock": 1,
+  "ar": 1.248,
+  "fy": 0.771,
+  "fh": 0.265
  },
  {
   "id": "118692964",
@@ -796,6 +919,9 @@ window.PRODUCTS = [
   "delta": -2,
   "isNew": false,
   "reviews": 92,
-  "stock": 3
+  "stock": 3,
+  "ar": 1.248,
+  "fy": 0.535,
+  "fh": 0.435
  }
 ];

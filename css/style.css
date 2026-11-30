@@ -253,12 +253,13 @@ a:hover .thumb img { transform: scale(1.04); }
 .dim.show { opacity: 1; pointer-events: auto; }
 .sheet { position: fixed; left: 50%; bottom: 0; z-index: 80; width: 100%; max-width: var(--col); transform: translate(-50%, 105%); background: #fff; border-radius: 20px 20px 0 0; overflow: hidden; transition: transform .45s var(--ease); }
 .sheet.show { transform: translate(-50%, 0); }
-.sheet .vis { position: relative; display: block; aspect-ratio: 600 / 337; background: #e4dccd; overflow: hidden; }
-.sheet .vis img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; mix-blend-mode: multiply; }
-.sheet .vis::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.65)); }
-.sheet .vis::before { content: ""; position: absolute; top: 12px; left: 50%; z-index: 2; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: rgba(255,255,255,.7); }
-.sheet .cap { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 1; color: #fff; }
-.sheet .cap h3 { margin: 10px 0 4px; font-size: 24px; letter-spacing: -.02em; }
+.sheet .vis { position: relative; aspect-ratio: 2 / 1; background: #e9e4da; overflow: hidden; }
+.sheet .vis img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.sheet .vis::before { content: ""; position: absolute; top: 12px; left: 50%; z-index: 2; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: rgba(0,0,0,.22); }
+.sheet .pct { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--hot); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 4px 10px rgba(255,107,53,.35); }
+.sheet .cap { padding: 18px 24px 20px; background: #18181b; color: #fff; }
+.sheet .cap h3 { margin: 10px 0 4px; font-size: 22px; letter-spacing: -.02em; }
+.sheet .cap p { font-size: 13px; color: rgba(255,255,255,.75); }
 .sheet .acts { display: flex; gap: 8px; padding: 12px 16px; background: #f5f5f5; }
 .sheet .acts button { flex: 1; height: 48px; border-radius: 10px; font-size: 14px; color: #555; }
 .sheet .acts .pri { background: #18181b; color: #fff; font-weight: 700; }

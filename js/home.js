@@ -135,10 +135,14 @@
   /* 진입 팝업 (오늘 그만 보기) */
   const today = new Date().toDateString();
   if (localStorage.getItem("kl_pop_hide") !== today) {
-    const d = deals[0];
+    // 팝업 프레임(2:1)에 구두 전체가 들어가는 핫딜 중 할인율이 가장 큰 상품을 고르고,
+    // 사진 속 구두 중심(fy)이 프레임 가운데 오도록 크롭 위치를 계산한다.
+    const d = deals.find(p => p.fh * p.ar <= 0.46) || deals[0];
+    const FRAME = 0.5, posY = Math.round(Math.min(1, Math.max(0, (d.fy * d.ar - FRAME / 2) / (d.ar - FRAME))) * 100);
     document.body.insertAdjacentHTML("beforeend", `<div class="sheet" role="dialog" aria-modal="true" aria-label="핫딜 안내">
-      <a class="vis" href="shop.html?deal=1"><img src="${d.img}" alt="">
-        <div class="cap"><span class="pill">탭해서 핫딜 보기 →</span><h3>이번 주 핫딜 오픈</h3><p>최대 ${d.off}% · 수량 한정으로 진행됩니다</p></div></a>
+      <a href="shop.html?deal=1">
+        <div class="vis"><img src="${d.img}" alt="${esc(d.name)}" style="object-position:50% ${posY}%"><span class="pct">${deals[0].off}%</span></div>
+        <div class="cap"><span class="pill">탭해서 핫딜 보기 →</span><h3>이번 주 핫딜 오픈</h3><p>최대 ${deals[0].off}% · 수량 한정으로 진행됩니다</p></div></a>
       <div class="acts"><button data-pop="today">오늘 그만 보기</button><button class="pri" data-pop="close">닫기</button></div></div>`);
     const sheet = $(".sheet"), dim = $(".dim");
     const close = () => { sheet.classList.remove("show"); if (!$(".drawer.show")) dim.classList.remove("show"); };
