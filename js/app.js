@@ -1,0 +1,201 @@
+/* 공통: 헤더 · 레일 · 푸터 · 하단내비 · 장바구니/찜 저장소 */
+(() => {
+  const P = window.PRODUCTS;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const won = n => n.toLocaleString("ko-KR") + "원";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const byId = id => P.find(p => p.id === id);
+
+  const I = {
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-5H9v5H4z"/></svg>',
+    grid: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>',
+    bag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>',
+    heart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>',
+    user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.5 3.6-5 7-5s6.2 1.5 7 5"/></svg>',
+    close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg>',
+    chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.7-2.2c.6.1 1.2.2 1.8.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg>',
+    check: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    fire: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-1.8.8-3 1.8-4 .3 1.4 1 2.2 1.9 2.5C10.2 8.5 11 5.5 12 3z"/></svg>',
+    trophy: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>',
+    spark: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>',
+    ruler: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4" transform="translate(-1 0)"/></svg>',
+    book: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13.5"/></svg>',
+    truck: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>',
+    care: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11z"/></svg>',
+    tag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg>',
+  };
+  
+  /* ---- 저장소 ---- */
+  const store = {
+    get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const cart = {
+    items: () => store.get("kl_cart", []).filter(i => byId(i.id)),
+    count: () => cart.items().reduce((a, i) => a + i.qty, 0),
+    add(id, size, qty = 1) {
+      const it = cart.items(); const hit = it.find(i => i.id === id && i.size === size);
+      hit ? hit.qty += qty : it.push({ id, size, qty });
+      store.set("kl_cart", it); syncBadges();
+    },
+    save(it) { store.set("kl_cart", it); syncBadges(); },
+  };
+  const wish = {
+    all: () => store.get("kl_wish", []),
+    has: id => wish.all().includes(id),
+    toggle(id) { const w = wish.all(); const i = w.indexOf(id); i < 0 ? w.push(id) : w.splice(i, 1); store.set("kl_wish", w); return i < 0; },
+  };
+  const recent = {
+    all: () => store.get("kl_recent", []).map(byId).filter(Boolean),
+    push(id) { const r = store.get("kl_recent", []).filter(x => x !== id); r.unshift(id); store.set("kl_recent", r.slice(0, 8)); },
+  };
+
+  /* ---- 토스트 ---- */
+  let toastT;
+  function toast(msg) {
+    let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  /* ---- 카드 조각 ---- */
+  const priceHtml = p => `<div class="price">${p.off ? `<span class="off">${p.off}%</span>` : ""}${won(p.price)}${p.orig ? `<s>${won(p.orig)}</s>` : ""}</div>`;
+  const heartHtml = p => `<button class="heart${wish.has(p.id) ? " on" : ""}" data-wish="${p.id}" aria-label="찜하기" aria-pressed="${wish.has(p.id)}">${I.heart}</button>`;
+  const href = p => `product.html?id=${p.id}`;
+  const gridCard = p => `<a href="${href(p)}">
+      <div class="thumb">${p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}
+        <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${heartHtml(p)}</div>
+      <div class="brand">KLEMAN · ${esc(p.en)}</div>
+      <div class="pname">${esc(p.name)}</div>${priceHtml(p)}
+      <div class="meta">${p.color ? `<i class="sw" style="background:${p.hex}"></i>${esc(p.color)} · ` : ""}${p.cat} · 리뷰 ${p.reviews}</div>
+    </a>`;
+
+  /* ---- 셸 렌더 ---- */
+  const page = document.body.dataset.page || "";
+  const q = new URLSearchParams(location.search);
+  const TABS = [
+    ["홈", "index.html", page === "home"],
+    ["SHOP", "shop.html", page === "shop" && !q.get("cat") && !q.get("sort") && !q.get("deal")],
+    ["핫딜", "shop.html?deal=1", page === "shop" && q.get("deal"), "hot"],
+    ["랭킹", "shop.html?sort=rank", page === "shop" && q.get("sort") === "rank", "dot"],
+    ["더비", "shop.html?cat=더비", q.get("cat") === "더비"],
+    ["로퍼", "shop.html?cat=로퍼", q.get("cat") === "로퍼"],
+    ["부츠", "shop.html?cat=부츠", q.get("cat") === "부츠"],
+    ["몽크스트랩", "shop.html?cat=몽크스트랩", q.get("cat") === "몽크스트랩"],
+    ["신상품", "shop.html?sort=new", q.get("sort") === "new"],
+    ["브랜드", "index.html#about"],
+    ["쇼핑가이드", "index.html#guide"],
+  ];
+
+  function shell() {
+    const wrap = $(".wrap");
+    wrap.insertAdjacentHTML("afterbegin", `
+      <header class="hd">
+        <div class="promo"><a class="logo-chip" href="index.html" aria-label="KLEMAN 홈">K.</a>
+          <span>신규 가입하고 <b>1만원 적립금</b> 받자!</span><a class="btn" href="#" data-soon="회원가입">회원가입</a></div>
+        <div class="search">
+          <form action="shop.html" role="search">${I.search}
+            <label class="sr" for="q">상품 검색</label>
+            <input id="q" name="q" type="search" placeholder="모델명과 컬러를 검색해보세요." value="${esc(q.get("q") || "")}" autocomplete="off"></form>
+          <a class="icon-btn" href="cart.html" aria-label="장바구니">${I.bag}<span class="dot" data-cart></span></a>
+          <button class="icon-btn" data-open="drawer" aria-label="메뉴 열기">${I.menu}</button>
+        </div>
+        <nav class="tabs" aria-label="주요 메뉴">${TABS.map(([t, h, on, kind]) =>
+          `<a href="${h}" class="${on ? "on" : kind === "hot" ? "hot" : ""}"${on ? ' aria-current="page"' : ""}>${t}${kind === "dot" ? '<i class="new"></i>' : ""}</a>`).join("")}</nav>
+      </header>`);
+
+    wrap.insertAdjacentHTML("beforeend", `
+      <footer class="ft">
+        <div class="word">KLEMAN</div><div class="tagline">FRENCH WORK SHOES</div>
+        <div class="ft-cols">
+          <div><h4>SHOP</h4><h5>쇼핑</h5><a href="shop.html">전체 상품</a><a href="shop.html?cat=더비">더비</a><a href="shop.html?cat=로퍼">로퍼</a><a href="shop.html?cat=부츠">부츠</a><a href="shop.html?deal=1">핫딜</a></div>
+          <div><h4>GUIDE</h4><h5>쇼핑 가이드</h5><a href="index.html#guide">사이즈 가이드</a><a href="index.html#guide">가죽 관리법</a><a href="index.html#guide">모델 비교</a><a href="index.html#guide">배송 · 교환</a></div>
+          <div><h4>SUPPORT</h4><h5>고객지원</h5><a href="#" data-soon="고객센터">고객센터</a><a href="#" data-soon="공지사항">공지사항</a><a href="#" data-soon="구매후기">구매후기</a><a href="#" data-soon="회원등급">회원등급</a></div>
+          <div><h4>CONNECT</h4><h5>소통</h5><a href="#" data-soon="카카오톡 채널">KakaoTalk</a><a href="#" data-soon="인스타그램">Instagram</a><a href="#" data-soon="유튜브">YouTube</a></div>
+        </div>
+        <div class="biz"><button aria-expanded="false">사업자정보 ▾</button>
+          <dl><dt class="sr">사업자정보</dt><dd>상호: (입력 필요) · 대표: (입력 필요)</dd><dd>사업자등록번호: (입력 필요) · 통신판매업신고: (입력 필요)</dd><dd>주소: (입력 필요) · 고객센터: (입력 필요)</dd></dl>
+          <div class="links"><a href="#" data-soon="회사소개">회사소개</a>·<a href="#" data-soon="이용약관">이용약관</a>·<a href="#" data-soon="취소/환불 규정">취소/환불</a>·<a href="#" data-soon="개인정보처리방침">개인정보처리방침</a></div>
+          <div>© 2026 KLEMAN shop. 데모 사이트 — 상품 정보와 가격은 샘플입니다.</div></div>
+      </footer>`);
+
+    document.body.insertAdjacentHTML("beforeend", `
+      <nav class="bnav" aria-label="하단 메뉴">
+        <a href="index.html" class="${page === "home" ? "on" : ""}">${I.home}HOME</a>
+        <button data-open="drawer">${I.menu.replace(/22/g, "24")}메뉴</button>
+        <a href="shop.html" class="${page === "shop" ? "on" : ""}">${I.grid}SHOP</a>
+        <a href="cart.html" class="${page === "cart" ? "on" : ""}">${I.bag}장바구니<span class="dot" data-cart></span></a>
+        <a href="#" data-soon="마이페이지">${I.user}MY</a>
+      </nav>
+      <div class="fab"><a class="chat" href="#" data-soon="1:1 문의" aria-label="1:1 문의">${I.chat}</a><button class="top" aria-label="맨 위로">${I.up}</button></div>
+      <div class="dim"></div>
+      <aside class="drawer" aria-label="전체 메뉴" aria-hidden="true">
+        <header><strong>KLEMAN</strong><button class="icon-btn" data-close aria-label="메뉴 닫기">${I.close}</button></header>
+        <h6>CATEGORY</h6><ul>${["더비", "로퍼", "부츠", "몽크스트랩"].map(c => `<li><a href="shop.html?cat=${c}">${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
+        <h6>MODEL</h6><ul>${[...new Map(P.map(p => [p.model, p])).values()].map(p => `<li><a href="shop.html?model=${p.model}">${p.modelKr}<span>${p.model.toUpperCase()}</span></a></li>`).join("")}</ul>
+        <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="shop.html?wish=1">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
+      </aside>`);
+
+    rails();
+  }
+
+  function rails() {
+    const rec = recent.all()[0] || P[0];
+    const fresh = P.find(p => p.isNew && p.id !== rec.id) || P[1];
+    document.body.insertAdjacentHTML("beforeend", `
+      <div class="rail rail-l">
+        <div class="card"><div class="id"><span class="logo-chip dark">K.</span><div><strong>클레망</strong><small>French work shoes</small></div></div>
+          <p>단단한 러버솔과 통가죽 어퍼.<br><b>매일 오래 신는 신발</b>을 고르세요.</p></div>
+        <div class="card cta"><h4>신규 회원 혜택</h4><small>지금 가입하면 <b>1만원 적립금</b></small>
+          <ul class="perk"><li>첫 구매 쿠폰<b>10%</b></li><li>무료배송<b>전 상품</b></li><li>사이즈 교환<b>1회 무료</b></li></ul>
+          <a class="btn-dark" href="shop.html?deal=1">이달의 혜택 보기 →</a></div>
+        <div class="card"><h5>채널에서 소식 받기</h5><div class="sns">
+          <a href="#" data-soon="카카오톡 채널" style="background:#ffe500;color:#111" aria-label="카카오톡 채널">K</a>
+          <a href="#" data-soon="유튜브" style="background:#f00" aria-label="유튜브">▶</a>
+          <a href="#" data-soon="인스타그램" style="background:#111" aria-label="인스타그램">in</a></div></div>
+      </div>
+      <div class="rail rail-r">
+        <div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "지금 인기"}</h4>
+          <a href="${href(rec)}"><div class="thumb wide"><img src="${rec.img}" alt="${esc(rec.name)}"></div><div class="t">KLEMAN · ${esc(rec.name)}</div><div class="s">${won(rec.price)}</div></a>
+          <a class="all" href="shop.html?sort=rank">랭킹 전체보기 →</a></div>
+        <div class="card"><h4>새로 들어온 상품</h4>
+          <a href="${href(fresh)}"><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${esc(fresh.en)} · ${fresh.cat}</div></a></div>
+        <a class="btn-talk" href="#" data-soon="카카오톡 문의"><i>K</i>카카오톡 문의</a>
+      </div>`);
+  }
+
+  function syncBadges() { const n = cart.count(); $$("[data-cart]").forEach(e => e.textContent = n || ""); }
+
+  function openDrawer(open) {
+    const d = $(".drawer"); d.classList.toggle("show", open); d.setAttribute("aria-hidden", !open);
+    $(".dim").classList.toggle("show", open || !!$(".sheet.show"));
+    if (open) $("[data-close]", d).focus();
+  }
+
+  function bind() {
+    document.addEventListener("click", e => {
+      const w = e.target.closest("[data-wish]");
+      if (w) { e.preventDefault(); const on = wish.toggle(w.dataset.wish);
+        $$(`[data-wish="${w.dataset.wish}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+        toast(on ? "찜한 상품에 담았어요" : "찜을 해제했어요"); return; }
+      const s = e.target.closest("[data-soon]");
+      if (s) { e.preventDefault(); toast(`${s.dataset.soon} 기능은 준비 중입니다`); return; }
+      if (e.target.closest('[data-open="drawer"]')) return openDrawer(true);
+      if (e.target.closest("[data-close]")) return openDrawer(false);
+      if (e.target.classList.contains("dim")) { openDrawer(false); document.dispatchEvent(new CustomEvent("dim-click")); return; }
+      const biz = e.target.closest(".biz > button");
+      if (biz) { const o = biz.parentElement.classList.toggle("open"); biz.setAttribute("aria-expanded", o); biz.textContent = `사업자정보 ${o ? "▴" : "▾"}`; return; }
+      if (e.target.closest(".fab .top")) window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { openDrawer(false); document.dispatchEvent(new CustomEvent("dim-click")); } });
+    const top = $(".fab .top");
+    addEventListener("scroll", () => top.classList.toggle("show", scrollY > 500), { passive: true });
+    const tabs = $(".tabs"), on = $(".on", tabs); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2);
+  }
+
+  window.KL = { P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
+  shell(); bind(); syncBadges();
+})();
