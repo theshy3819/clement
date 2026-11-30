@@ -107,6 +107,24 @@ ul { list-style: none; }
 .hscroll::-webkit-scrollbar { display: none; }
 .hscroll > * { flex: none; scroll-snap-align: start; scroll-margin-left: 16px; }
 
+/* 마우스 환경: 잡아 끌기 + 좌우 화살표 */
+.hs-wrap { position: relative; }
+.hs-btn { display: none; position: absolute; top: 34%; z-index: 3; width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 1px solid #e5e5e5; box-shadow: 0 2px 10px rgba(0,0,0,.14); place-items: center; transition: opacity .2s, transform .2s var(--ease); }
+.hs-btn.prev { left: -8px; }
+.hs-btn.next { right: -8px; }
+.hs-btn.prev svg { transform: rotate(-90deg); }
+.hs-btn.next svg { transform: rotate(90deg); }
+.hs-btn.off { opacity: 0; pointer-events: none; }
+.hs-btn:hover { transform: scale(1.08); }
+@media (hover: hover) and (pointer: fine) {
+  .hs-btn { display: grid; }
+  .hscroll, .chips, .tabs, .hero-track, .colors { cursor: grab; -webkit-user-select: none; user-select: none; }
+  .hscroll { scroll-snap-type: none; }
+  .hscroll a, .hscroll img, .hero-track a, .hero-track img, .tabs a, .colors a, .colors img { -webkit-user-drag: none; }
+}
+.dragging { cursor: grabbing !important; scroll-snap-type: none !important; scroll-behavior: auto !important; }
+.dragging * { pointer-events: none; cursor: grabbing !important; }
+
 /* ---------- 상품 카드 ---------- */
 .thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 4px; background: var(--tile); overflow: hidden; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform .5s var(--ease); }

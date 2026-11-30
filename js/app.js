@@ -196,6 +196,86 @@
     const tabs = $(".tabs"), on = $(".on", tabs); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2);
   }
 
+  /* ---- 가로 스크롤 영역: 마우스로 잡아 끌기 + 관성 ---- */
+  const SCROLLERS = ".hscroll, .chips, .tabs, .hero-track, .colors";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function dragScroll() {
+    let el = null, startX = 0, startL = 0, lastX = 0, lastT = 0, v = 0, dragging = false, raf = 0, swallow = false;
+    const maxL = t => t.scrollWidth - t.clientWidth;
+
+    // 스냅을 끈 상태로 목표 지점까지 직접 움직인 뒤 스냅을 되살린다 (되살릴 때 튀지 않도록)
+    function glide(t, to, ms = 320) {
+      const from = t.scrollLeft, t0 = performance.now();
+      if (calm.matches || Math.abs(to - from) < 1) { t.scrollLeft = to; t.classList.remove("dragging"); return; }
+      const step = now => { const k = Math.min(1, (now - t0) / ms); t.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3));
+        k < 1 ? raf = requestAnimationFrame(step) : t.classList.remove("dragging"); };
+      raf = requestAnimationFrame(step);
+    }
+
+    document.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      const t = e.target.closest(SCROLLERS);
+      if (!t || maxL(t) < 2) return;
+      cancelAnimationFrame(raf); $$(".dragging").forEach(x => x.classList.remove("dragging"));
+      el = t; startX = lastX = e.clientX; startL = t.scrollLeft; lastT = e.timeStamp; v = 0; dragging = false;
+    });
+    document.addEventListener("pointermove", e => {
+      if (!el) return;
+      const dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 6) return;                  // 이만큼은 움직여야 클릭이 아니라 드래그로 본다
+        dragging = true; el.classList.add("dragging");
+        try { el.setPointerCapture(e.pointerId); } catch {}
+      }
+      const dt = e.timeStamp - lastT;
+      if (dt > 0) v = 0.8 * ((lastX - e.clientX) / dt) + 0.2 * v;   // px/ms
+      lastX = e.clientX; lastT = e.timeStamp;
+      el.scrollLeft = startL - dx;
+    });
+    const end = e => {
+      if (!el) return;
+      const t = el; el = null;
+      if (!dragging) return;
+      dragging = false; swallow = true; setTimeout(() => swallow = false, 80);
+      if (e.timeStamp - lastT > 80) v = 0;             // 멈췄다가 놓으면 관성 없음
+      v = Math.max(-2.5, Math.min(2.5, v));            // 관성으로 밀리는 거리 상한 (약 650px)
+      if (t.classList.contains("hero-track")) {        // 히어로는 한 장 단위로 넘긴다
+        const w = t.clientWidth, cur = startL / w;
+        const moved = t.scrollLeft - startL, flick = Math.abs(v) > 0.4 ? Math.sign(v) : 0;
+        const dir = flick || (Math.abs(moved) > w * 0.2 ? Math.sign(moved) : 0);
+        return glide(t, Math.min(maxL(t), Math.max(0, Math.round(cur + dir) * w)));
+      }
+      if (calm.matches) return t.classList.remove("dragging");
+      const step = () => { t.scrollLeft += v * 16; v *= 0.94;
+        Math.abs(v) > 0.02 && t.scrollLeft > 0 && t.scrollLeft < maxL(t) ? raf = requestAnimationFrame(step) : t.classList.remove("dragging"); };
+      raf = requestAnimationFrame(step);
+    };
+    document.addEventListener("pointerup", end);
+    document.addEventListener("pointercancel", end);
+    // 끌고 난 직후의 클릭은 링크 이동으로 이어지지 않게 막는다
+    document.addEventListener("click", e => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
+    // 이미지·링크의 기본 드래그(고스트 이미지)를 막는다
+    document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(SCROLLERS)) e.preventDefault(); });
+  }
+
+  /* ---- 데스크톱: 카드 목록 좌우 화살표 ---- */
+  function arrows() {
+    $$(".hscroll").forEach(sc => {
+      if (sc.parentElement.classList.contains("hs-wrap")) return;
+      const wrap = document.createElement("div"); wrap.className = "hs-wrap";
+      sc.before(wrap); wrap.append(sc);
+      const mk = (cls, label, dir) => { const b = document.createElement("button"); b.className = `hs-btn ${cls}`; b.setAttribute("aria-label", label);
+        b.innerHTML = I.up; b.addEventListener("click", () => sc.scrollBy({ left: dir * sc.clientWidth * 0.8, behavior: calm.matches ? "auto" : "smooth" })); wrap.append(b); return b; };
+      const prev = mk("prev", "이전", -1), next = mk("next", "다음", 1);
+      const sync = () => { prev.classList.toggle("off", sc.scrollLeft < 4); next.classList.toggle("off", sc.scrollLeft > sc.scrollWidth - sc.clientWidth - 4); };
+      sc.addEventListener("scroll", sync, { passive: true });
+      new MutationObserver(sync).observe(sc, { childList: true });
+      addEventListener("resize", sync); addEventListener("load", sync); sync();
+    });
+  }
+
   window.KL = { P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
-  shell(); bind(); syncBadges();
+  shell(); bind(); syncBadges(); dragScroll();
+  document.addEventListener("DOMContentLoaded", arrows);   // 페이지 스크립트가 본문을 그린 뒤 실행
 })();
