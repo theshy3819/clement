@@ -7,6 +7,11 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const byId = id => P.find(p => p.id === id);
 
+  // 로고: C와 기울어진 L이 겹친 모노그램 + 워드마크
+  const MONO = '<svg class="mono" viewBox="0 0 100 104" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M76 28.6A35 35 0 1 0 76 75.4"/><path d="M58 3 30 97h54"/></svg>';
+  const WORD = '<span class="wm" aria-label="CLEMENT">C<svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8.2 1 2.8 15H12"/></svg>EMENT</span>';
+  const CATS = ["가방", "신발", "의류", "시계·주얼리", "액세서리"];
+
   const I = {
     search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -68,7 +73,7 @@
   const gridCard = p => `<a href="${href(p)}">
       <div class="thumb">${p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}
         <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${heartHtml(p)}</div>
-      <div class="brand">KLEMAN · ${esc(p.en)}</div>
+      <div class="brand">${esc(p.en)}</div>
       <div class="pname">${esc(p.name)}</div>${priceHtml(p)}
       <div class="meta">${p.color ? `<i class="sw" style="background:${p.hex}"></i>${esc(p.color)} · ` : ""}${p.cat} · 리뷰 ${p.reviews}</div>
     </a>`;
@@ -81,10 +86,7 @@
     ["SHOP", "shop.html", page === "shop" && !q.get("cat") && !q.get("sort") && !q.get("deal")],
     ["핫딜", "shop.html?deal=1", page === "shop" && q.get("deal"), "hot"],
     ["랭킹", "shop.html?sort=rank", page === "shop" && q.get("sort") === "rank", "dot"],
-    ["더비", "shop.html?cat=더비", q.get("cat") === "더비"],
-    ["로퍼", "shop.html?cat=로퍼", q.get("cat") === "로퍼"],
-    ["부츠", "shop.html?cat=부츠", q.get("cat") === "부츠"],
-    ["몽크스트랩", "shop.html?cat=몽크스트랩", q.get("cat") === "몽크스트랩"],
+    ...CATS.map(c => [c, `shop.html?cat=${c}`, q.get("cat") === c]),
     ["신상품", "shop.html?sort=new", q.get("sort") === "new"],
     ["브랜드", "index.html#about"],
     ["쇼핑가이드", "index.html#guide"],
@@ -94,12 +96,12 @@
     const wrap = $(".wrap");
     wrap.insertAdjacentHTML("afterbegin", `
       <header class="hd">
-        <div class="promo"><a class="logo-chip" href="index.html" aria-label="KLEMAN 홈">K.</a>
+        <div class="promo"><a class="logo-chip" href="index.html" aria-label="CLEMENT 홈">${MONO}</a>
           <span>신규 가입하고 <b>1만원 적립금</b> 받자!</span><a class="btn" href="#" data-soon="회원가입">회원가입</a></div>
         <div class="search">
           <form action="shop.html" role="search">${I.search}
             <label class="sr" for="q">상품 검색</label>
-            <input id="q" name="q" type="search" placeholder="모델명과 컬러를 검색해보세요." value="${esc(q.get("q") || "")}" autocomplete="off"></form>
+            <input id="q" name="q" type="search" placeholder="상품과 카테고리를 검색해보세요." value="${esc(q.get("q") || "")}" autocomplete="off"></form>
           <a class="icon-btn" href="cart.html" aria-label="장바구니">${I.bag}<span class="dot" data-cart></span></a>
           <button class="icon-btn" data-open="drawer" aria-label="메뉴 열기">${I.menu}</button>
         </div>
@@ -109,17 +111,17 @@
 
     wrap.insertAdjacentHTML("beforeend", `
       <footer class="ft">
-        <div class="word">KLEMAN</div><div class="tagline">FRENCH WORK SHOES</div>
+        <div class="word">${MONO}${WORD}</div><div class="tagline">SELECT SHOP</div>
         <div class="ft-cols">
-          <div><h4>SHOP</h4><h5>쇼핑</h5><a href="shop.html">전체 상품</a><a href="shop.html?cat=더비">더비</a><a href="shop.html?cat=로퍼">로퍼</a><a href="shop.html?cat=부츠">부츠</a><a href="shop.html?deal=1">핫딜</a></div>
-          <div><h4>GUIDE</h4><h5>쇼핑 가이드</h5><a href="index.html#guide">사이즈 가이드</a><a href="index.html#guide">가죽 관리법</a><a href="index.html#guide">모델 비교</a><a href="index.html#guide">배송 · 교환</a></div>
+          <div><h4>SHOP</h4><h5>쇼핑</h5><a href="shop.html">전체 상품</a>${CATS.slice(0, 3).map(c => `<a href="shop.html?cat=${c}">${c}</a>`).join("")}<a href="shop.html?deal=1">핫딜</a></div>
+          <div><h4>GUIDE</h4><h5>쇼핑 가이드</h5><a href="index.html#guide">사이즈 가이드</a><a href="index.html#guide">소재 관리법</a><a href="index.html#guide">선물 포장</a><a href="index.html#guide">배송 · 교환</a></div>
           <div><h4>SUPPORT</h4><h5>고객지원</h5><a href="#" data-soon="고객센터">고객센터</a><a href="#" data-soon="공지사항">공지사항</a><a href="#" data-soon="구매후기">구매후기</a><a href="#" data-soon="회원등급">회원등급</a></div>
           <div><h4>CONNECT</h4><h5>소통</h5><a href="#" data-soon="카카오톡 채널">KakaoTalk</a><a href="#" data-soon="인스타그램">Instagram</a><a href="#" data-soon="유튜브">YouTube</a></div>
         </div>
         <div class="biz"><button aria-expanded="false">사업자정보 ▾</button>
           <dl><dt class="sr">사업자정보</dt><dd>상호: (입력 필요) · 대표: (입력 필요)</dd><dd>사업자등록번호: (입력 필요) · 통신판매업신고: (입력 필요)</dd><dd>주소: (입력 필요) · 고객센터: (입력 필요)</dd></dl>
           <div class="links"><a href="#" data-soon="회사소개">회사소개</a>·<a href="#" data-soon="이용약관">이용약관</a>·<a href="#" data-soon="취소/환불 규정">취소/환불</a>·<a href="#" data-soon="개인정보처리방침">개인정보처리방침</a></div>
-          <div>© 2026 KLEMAN shop. 데모 사이트 — 상품 정보와 가격은 샘플입니다.</div></div>
+          <div>© 2026 CLEMENT. 디자인 시안 — 상품·가격·사진은 모두 가상의 샘플입니다.</div></div>
       </footer>`);
 
     document.body.insertAdjacentHTML("beforeend", `
@@ -133,9 +135,9 @@
       <div class="fab"><a class="chat" href="#" data-soon="1:1 문의" aria-label="1:1 문의">${I.chat}</a><button class="top" aria-label="맨 위로">${I.up}</button></div>
       <div class="dim"></div>
       <aside class="drawer" aria-label="전체 메뉴" aria-hidden="true">
-        <header><strong>KLEMAN</strong><button class="icon-btn" data-close aria-label="메뉴 닫기">${I.close}</button></header>
-        <h6>CATEGORY</h6><ul>${["더비", "로퍼", "부츠", "몽크스트랩"].map(c => `<li><a href="shop.html?cat=${c}">${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
-        <h6>MODEL</h6><ul>${[...new Map(P.map(p => [p.model, p])).values()].map(p => `<li><a href="shop.html?model=${p.model}">${p.modelKr}<span>${p.model.toUpperCase()}</span></a></li>`).join("")}</ul>
+        <header><strong>${WORD}</strong><button class="icon-btn" data-close aria-label="메뉴 닫기">${I.close}</button></header>
+        <h6>CATEGORY</h6><ul>${CATS.map(c => `<li><a href="shop.html?cat=${c}">${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
+        <h6>TYPE</h6><ul>${[...new Map(P.map(p => [p.type, p])).values()].map(p => `<li><a href="shop.html?type=${p.type}">${p.typeKr}<span>${p.cat}</span></a></li>`).join("")}</ul>
         <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="shop.html?wish=1">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
       </aside>`);
 
@@ -147,8 +149,8 @@
     const fresh = P.find(p => p.isNew && p.id !== rec.id) || P[1];
     document.body.insertAdjacentHTML("beforeend", `
       <div class="rail rail-l">
-        <div class="card"><div class="id"><span class="logo-chip dark">K.</span><div><strong>클레망</strong><small>French work shoes</small></div></div>
-          <p>단단한 러버솔과 통가죽 어퍼.<br><b>매일 오래 신는 신발</b>을 고르세요.</p></div>
+        <div class="card"><div class="id"><span class="logo-chip dark">${MONO}</span><div><strong>클레망</strong><small>CLEMENT select shop</small></div></div>
+          <p>가방부터 주얼리까지,<br><b>오래 곁에 두는 것들</b>을 고릅니다.</p></div>
         <div class="card cta"><h4>신규 회원 혜택</h4><small>지금 가입하면 <b>1만원 적립금</b></small>
           <ul class="perk"><li>첫 구매 쿠폰<b>10%</b></li><li>무료배송<b>전 상품</b></li><li>사이즈 교환<b>1회 무료</b></li></ul>
           <a class="btn-dark" href="shop.html?deal=1">이달의 혜택 보기 →</a></div>
@@ -159,10 +161,10 @@
       </div>
       <div class="rail rail-r">
         <div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "지금 인기"}</h4>
-          <a href="${href(rec)}"><div class="thumb wide"><img src="${rec.img}" alt="${esc(rec.name)}"></div><div class="t">KLEMAN · ${esc(rec.name)}</div><div class="s">${won(rec.price)}</div></a>
+          <a href="${href(rec)}"><div class="thumb wide"><img src="${rec.img}" alt="${esc(rec.name)}"></div><div class="t">${esc(rec.name)}</div><div class="s">${won(rec.price)}</div></a>
           <a class="all" href="shop.html?sort=rank">랭킹 전체보기 →</a></div>
         <div class="card"><h4>새로 들어온 상품</h4>
-          <a href="${href(fresh)}"><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${esc(fresh.en)} · ${fresh.cat}</div></a></div>
+          <a href="${href(fresh)}"><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>
         <a class="btn-talk" href="#" data-soon="카카오톡 문의"><i>K</i>카카오톡 문의</a>
       </div>`);
   }
@@ -275,7 +277,7 @@
     });
   }
 
-  window.KL = { P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
+  window.KL = { MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
   shell(); bind(); syncBadges(); dragScroll();
   document.addEventListener("DOMContentLoaded", arrows);   // 페이지 스크립트가 본문을 그린 뒤 실행
 })();

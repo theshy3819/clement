@@ -2,12 +2,12 @@
 (() => {
   const { P, $, $$, esc, gridCard, wish } = KL;
   const q = new URLSearchParams(location.search);
-  const state = { cat: q.get("cat") || "전체", sort: q.get("sort") || (q.get("deal") ? "off" : "rank"), q: (q.get("q") || "").trim(), deal: !!q.get("deal"), model: q.get("model") || "", wish: !!q.get("wish") };
-  const CATS = ["전체", "더비", "로퍼", "부츠", "몽크스트랩"];
+  const state = { cat: q.get("cat") || "전체", sort: q.get("sort") || (q.get("deal") ? "off" : "rank"), q: (q.get("q") || "").trim(), deal: !!q.get("deal"), type: q.get("type") || "", wish: !!q.get("wish") };
+  const CATS = ["전체", ...KL.CATS];
   const SORTS = { rank: "랭킹순", new: "신상품순", low: "낮은 가격순", high: "높은 가격순", off: "할인율순", review: "리뷰 많은순" };
-  const modelKr = state.model && (P.find(p => p.model === state.model) || {}).modelKr;
-  const title = state.wish ? "찜한 상품" : state.deal ? "이번 주 핫딜" : state.q ? `'${state.q}' 검색 결과` : modelKr ? `${modelKr} ${state.model.toUpperCase()}` : state.sort === "rank" && q.get("sort") ? "실시간 랭킹" : "SHOP";
-  const sub = state.deal ? "수량 한정 · 품절 시 종료" : state.wish ? "하트를 누른 상품을 모아봤어요" : "KLEMAN 전 상품 무료배송";
+  const typeKr = state.type && (P.find(p => p.type === state.type) || {}).typeKr;
+  const title = state.wish ? "찜한 상품" : state.deal ? "이번 주 핫딜" : state.q ? `'${state.q}' 검색 결과` : typeKr ? typeKr : state.sort === "rank" && q.get("sort") ? "실시간 랭킹" : "SHOP";
+  const sub = state.deal ? "수량 한정 · 품절 시 종료" : state.wish ? "하트를 누른 상품을 모아봤어요" : "CLEMENT 전 상품 무료배송";
 
   $("main").innerHTML = `
     <div class="page-hd"><h1>${esc(title)}</h1><p>${sub}</p></div>
@@ -22,8 +22,8 @@
   function draw() {
     const kw = state.q.toLowerCase();
     let list = P.filter(p =>
-      (state.cat === "전체" || p.cat === state.cat) && (!state.deal || p.off) && (!state.model || p.model === state.model) &&
-      (!state.wish || wish.has(p.id)) && (!kw || `${p.name} ${p.en} ${p.model} ${p.cat} ${p.color}`.toLowerCase().includes(kw)));
+      (state.cat === "전체" || p.cat === state.cat) && (!state.deal || p.off) && (!state.type || p.type === state.type) &&
+      (!state.wish || wish.has(p.id)) && (!kw || `${p.name} ${p.en} ${p.type} ${p.typeKr} ${p.cat} ${p.color}`.toLowerCase().includes(kw)));
     const by = { rank: (a, b) => a.rank - b.rank, new: (a, b) => b.isNew - a.isNew || a.rank - b.rank, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, off: (a, b) => b.off - a.off || a.rank - b.rank, review: (a, b) => b.reviews - a.reviews };
     list.sort(by[sortEl.value]);
     cnt.textContent = `${list.length}개 상품`;

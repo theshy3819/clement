@@ -14,7 +14,7 @@
     main.innerHTML = `<div class="page-hd"><h1>장바구니</h1><p>${items.reduce((a, i) => a + i.qty, 0)}개 상품</p></div>
       <ul class="cart-list">${items.map((i, n) => { const p = byId(i.id); return `<li>
         <a class="thumb" href="${href(p)}"><img src="${p.img}" alt="${esc(p.name)}"></a>
-        <div class="info"><div class="brand">KLEMAN</div><a class="pname" href="${href(p)}">${esc(p.name)}</a><div class="meta">EU ${i.size}</div>
+        <div class="info"><div class="brand">CLEMENT</div><a class="pname" href="${href(p)}">${esc(p.name)}</a><div class="meta">옵션 · ${esc(String(i.size))}</div>
           <div class="row"><div class="qty"><button data-q="-1" data-n="${n}" aria-label="수량 줄이기">−</button><span aria-live="polite">${i.qty}</span><button data-q="1" data-n="${n}" aria-label="수량 늘리기">+</button></div>
             <b class="price">${won(p.price * i.qty)}</b></div>
           <button class="del" data-del="${n}">삭제</button></div></li>`; }).join("")}</ul>
