@@ -171,6 +171,11 @@
       memo: memo === "요청사항 없음" ? "" : memo, gift: state.gift, giftMsg: state.gift ? $("#giftMsg").value.trim() : "",
       pay: PAYS.find(p => p[0] === state.pay)[1] + (state.pay === "card" ? ` · ${$("#inst").value}` : ""), coupon: state.coupon,
     });
+    try {   // MY의 주문 내역용: 상품 · 금액 · 일시만 최근 10건 보관
+      const o = mem.get("kl_order", {}), list = JSON.parse(localStorage.getItem("kl_orders")) || [];
+      list.unshift({ no: o.no, at: o.at, items: o.items, qty: o.qty, total: o.total, pay: o.pay });
+      localStorage.setItem("kl_orders", JSON.stringify(list.slice(0, 10)));
+    } catch {}
     cart.save(cart.items().filter(i => off.has(key(i))));     // 주문한 상품만 장바구니에서 뺀다
     mem.set("kl_uncheck", []); mem.set("kl_coupon", false); mem.set("kl_gift", false);
     location.href = "complete.html";

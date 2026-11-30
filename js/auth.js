@@ -1,6 +1,6 @@
-/* 로그인 · 회원가입 · MY (시안 — 서버 없음. 비밀번호는 어디에도 저장·전송하지 않는다) */
+/* 로그인 · 회원가입 (시안 — 서버 없음. 비밀번호는 어디에도 저장·전송하지 않는다) */
 (() => {
-  const { $, $$, esc, I, MONO, WORD, toast, user, wish, cart, won } = KL;
+  const { $, $$, esc, MONO, toast, user } = KL;
   const page = document.body.dataset.page;            // "login" | "signup"
   const main = $("main");
   const q = new URLSearchParams(location.search);
@@ -33,27 +33,6 @@
   const liveCheck = rules => Object.keys(rules).forEach(id => $(`#${id}`).addEventListener("blur", e => { if (e.target.value || e.target.getAttribute("aria-invalid") === "true") setErr(id, rules[id](e.target.value)); }));
   const bindEyes = () => $$("[data-eye]").forEach(b => b.addEventListener("click", () => { const el = $(`#${b.dataset.eye}`), show = el.type === "password";
     el.type = show ? "text" : "password"; b.setAttribute("aria-pressed", show); b.setAttribute("aria-label", show ? "비밀번호 숨기기" : "비밀번호 표시"); b.classList.toggle("on", show); }));
-
-  /* ---------- MY (로그인된 상태) ---------- */
-  function my(u) {
-    document.title = "MY | CLEMENT";
-    const n = cart.count();
-    main.innerHTML = `<section class="my-top"><span class="ava" aria-hidden="true">${esc(u.name.slice(0, 1))}</span>
-        <div><b>${esc(u.name)}님</b><span>${esc(u.email)}</span></div><em>WELCOME</em></section>
-      <ul class="my-stats"><li><b>${won(10000)}</b><span>적립금</span></li><li><b>1장</b><span>쿠폰</span></li><li><b>${wish.all().length}개</b><span>찜한 상품</span></li></ul>
-      <a class="coupon" href="shop.html"><span class="l"><small>WELCOME COUPON</small><b>첫 구매 10% + 1만원 적립금</b><em>지금 바로 사용할 수 있어요 (샘플)</em></span><span class="r">쇼핑<br>하기</span></a>
-      <div class="band"></div>
-      <ul class="my-menu">
-        <li><a href="#" data-soon="주문 내역">주문 · 배송 내역<span>›</span></a></li>
-        <li><a href="shop.html?wish=1">찜한 상품<span>${wish.all().length}개 ›</span></a></li>
-        <li><a href="cart.html">장바구니<span>${n}개 ›</span></a></li>
-        <li><a href="#" data-soon="배송지 관리">배송지 관리<span>›</span></a></li>
-        <li><a href="#" data-soon="리뷰 관리">내 리뷰<span>›</span></a></li>
-        <li><a href="#" data-soon="1:1 문의">1:1 문의<span>›</span></a></li>
-      </ul>
-      <div class="auth" style="padding-top:20px"><button class="btn-line" id="logout">로그아웃</button>${note}</div>`;
-    $("#logout").addEventListener("click", () => { user.clear(); location.href = "login.html"; });
-  }
 
   /* ---------- 로그인 ---------- */
   function login() {
@@ -140,12 +119,13 @@
       main.innerHTML = `<section class="order-done"><svg class="tick" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="33" stroke="currentColor" stroke-width="3"/><path d="M22 37.5 32 47l19-21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <h1 tabindex="-1">${esc(name)}님, 환영합니다</h1><p>가입이 완료되었습니다. 첫 구매 혜택을 넣어 드렸어요.</p></section>
         <a class="coupon" href="shop.html"><span class="l"><small>WELCOME COUPON</small><b>첫 구매 10% + 1만원 적립금</b><em>장바구니에서 바로 적용할 수 있어요 (샘플)</em></span><span class="r">쿠폰<br>도착</span></a>
-        <div class="done-acts"><a class="btn-dark" href="shop.html">쇼핑 시작하기</a><a class="btn-line" href="login.html">MY로 가기</a></div>${note.replace('class="note"', 'class="note" style="margin-top:8px"')}`;
+        <div class="done-acts"><a class="btn-dark" href="shop.html">쇼핑 시작하기</a><a class="btn-line" href="my.html">MY로 가기</a></div>${note.replace('class="note"', 'class="note" style="margin-top:8px"')}`;
       KL.syncUser && KL.syncUser();
       scrollTo(0, 0); $("h1", main).focus();
     });
   }
 
   const u = user.get();
-  if (page === "login" && u) my(u); else if (page === "signup") signup(); else login();
+  if (page === "login" && u) return location.replace("my.html");     // 이미 로그인했다면 MY로
+  page === "signup" ? signup() : login();
 })();

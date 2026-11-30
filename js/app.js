@@ -135,7 +135,7 @@
         <button data-open="drawer">${I.menu.replace(/22/g, "24")}메뉴</button>
         <a href="shop.html" class="${page === "shop" ? "on" : ""}">${I.grid}SHOP</a>
         <a href="cart.html" class="${page === "cart" ? "on" : ""}">${I.bag}장바구니<span class="dot" data-cart></span></a>
-        <a href="login.html" class="${page === "login" || page === "signup" ? "on" : ""}">${I.user}MY</a>
+        <a href="login.html" data-my class="${["login", "signup", "my"].includes(page) ? "on" : ""}">${I.user}MY</a>
       </nav>
       <div class="fab"><a class="chat" href="#" data-soon="1:1 문의" aria-label="1:1 문의">${I.chat}</a><button class="top" aria-label="맨 위로">${I.up}</button></div>
       <div class="dim"></div>
@@ -179,8 +179,9 @@
   function syncUser() {
     const u = user.get(), promo = $("[data-promo]"), btn = $("[data-promo-btn]"), acc = $("[data-account]"), cta = $("[data-rail-cta]");
     if (promo) promo.innerHTML = u ? `<b>${esc(u.name)}</b>님, 반가워요 · 적립금 10,000원` : "신규 가입하고 <b>1만원 적립금</b> 받자!";
-    if (btn) { btn.textContent = u ? "MY" : "회원가입"; btn.href = u ? "login.html" : "signup.html"; }
-    if (acc) acc.innerHTML = u ? '<li><a href="login.html">MY 페이지</a></li><li><a href="#" data-logout>로그아웃</a></li>' : '<li><a href="login.html">로그인</a></li><li><a href="signup.html">회원가입</a></li>';
+    if (btn) { btn.textContent = u ? "MY" : "회원가입"; btn.href = u ? "my.html" : "signup.html"; }
+    $$("[data-my]").forEach(a => a.href = u ? "my.html" : "login.html");
+    if (acc) acc.innerHTML = u ? '<li><a href="my.html">MY 페이지</a></li><li><a href="#" data-logout>로그아웃</a></li>' : '<li><a href="login.html">로그인</a></li><li><a href="signup.html">회원가입</a></li>';
     if (cta) { cta.textContent = u ? "이달의 혜택 보기 →" : "가입하고 혜택 받기 →"; cta.href = u ? "shop.html?deal=1" : "signup.html"; }
   }
 

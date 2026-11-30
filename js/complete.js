@@ -50,7 +50,7 @@
       <div class="tot"><span>총 결제 금액</span><span>${won(o.total)}</span></div>
       <div class="pt"><span>적립 예정</span><span>${won(o.earn)}</span></div>
     </section>
-    <div class="done-acts"><a class="btn-dark" href="shop.html">쇼핑 계속하기</a><a class="btn-line" href="#" data-soon="주문 내역">주문 내역 보기</a></div>
+    <div class="done-acts"><a class="btn-dark" href="shop.html">쇼핑 계속하기</a><a class="btn-line" href="my.html">주문 내역 보기</a></div>
     <p class="note">디자인 시안입니다. 실제로 결제되거나 주문이 접수되지 않았고, 이 내용은 탭을 닫으면 사라집니다.</p>
     ${reco.length ? `<div class="band"></div><section class="sec"><div class="sec-hd"><div><h2>이런 상품은 어떠세요</h2><p>지금 인기 있는 상품</p></div></div>
       <div class="hscroll">${reco.map(x => `<a class="rank-card mini" href="${href(x)}"><div class="thumb"><img src="${x.img}" alt="${esc(x.name)}" loading="lazy">${heartHtml(x)}</div>
