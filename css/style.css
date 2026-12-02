@@ -16,6 +16,9 @@
   --up: #e8503a;
   --col: 600px;
   --rail-gap: 28px;
+  --push: 0px;              /* PC에서 메뉴가 열리면 컬럼이 오른쪽으로 밀리는 거리 */
+  --dw: 280px;              /* PC 메뉴 폭 */
+  --dg: 20px;               /* PC 메뉴와 컬럼 사이 */
   --radius: 12px;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
@@ -37,7 +40,8 @@ ul, ol { list-style: none; }
 
 /* ---------- 컬럼 ---------- */
 .wrap {
-  position: relative; max-width: var(--col); min-height: 100vh; margin: 0 auto;
+  position: relative; left: var(--push); max-width: var(--col); min-height: 100vh; margin: 0 auto;
+  transition: left .45s var(--ease);
   background: #fff; box-shadow: 0 0 40px rgba(0, 0, 0, .1); padding-bottom: 63px;
 }
 
@@ -131,6 +135,7 @@ ul, ol { list-style: none; }
 .tile { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; }
 .tile.big { grid-row: span 2; aspect-ratio: auto; }
 .tile.wide { aspect-ratio: 2 / 1; }
+.tile.wide + .tile.wide { aspect-ratio: auto; }   /* 시계·주얼리 칸 높이에 액세서리 칸을 맞춘다 */
 .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .tile.wide img { left: auto; right: 0; width: auto; aspect-ratio: 1 / 1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
 .tile:hover img { transform: scale(1.05); }
@@ -334,24 +339,26 @@ a:hover .thumb img { transform: scale(1.04); }
 .biz .links a { color: #666; }
 
 /* ---------- 하단 내비 ---------- */
-.bnav { position: fixed; left: 50%; bottom: 0; z-index: 60; display: flex; width: 100%; max-width: var(--col); height: 63px; transform: translateX(-50%); background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.bnav { position: fixed; left: calc(50% + var(--push)); bottom: 0; z-index: 60; display: flex; width: 100%; max-width: var(--col); height: 63px; transform: translateX(-50%); background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .bnav a, .bnav button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; color: #999; }
 .bnav .on { color: #000; font-weight: 600; }
 .bnav .dot { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--hot); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; }
 .bnav .dot:empty { display: none; }
 
 /* ---------- 플로팅 ---------- */
-.fab { position: fixed; bottom: 80px; z-index: 55; left: 50%; margin-left: calc(min(var(--col), 100vw) / 2 - 52px); display: flex; flex-direction: column; gap: 10px; }
+.fab { position: fixed; bottom: 80px; z-index: 55; left: calc(50% + var(--push)); margin-left: calc(min(var(--col), 100vw) / 2 - 52px); display: flex; flex-direction: column; gap: 10px; }
 .fab button, .fab a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #e5e5e5; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
 .fab .chat { background: #111; border-color: #111; color: #ffd84d; }
+.bnav, .fab, .buybar { transition: left .45s var(--ease); }
 .fab .top { opacity: 0; pointer-events: none; transition: opacity .2s; }
 .fab .top.show { opacity: 1; pointer-events: auto; }
 
 /* ---------- PC 레일 ---------- */
 .rail { display: none; position: fixed; top: 96px; flex-direction: column; }
 .rail .card { background: #fff; border: 1px solid #e6e6e3; border-radius: 14px; }
-.rail-l { right: calc(50% + var(--col) / 2 + var(--rail-gap)); width: 270px; gap: 16px; }
-.rail-r { left: calc(50% + var(--col) / 2 + var(--rail-gap)); width: 250px; gap: 14px; }
+.rail-l { right: calc(50% + var(--col) / 2 + var(--rail-gap) - var(--push)); width: 270px; gap: 16px; }
+.rail-r { left: calc(50% + var(--col) / 2 + var(--rail-gap) + var(--push)); width: 250px; gap: 14px; }
+.rail { transition: left .45s var(--ease), right .45s var(--ease), opacity .3s, visibility .3s; }
 .rail-l .card { padding: 20px; }
 .rail .id { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
 .rail .id strong { display: block; font-size: 16px; }
@@ -366,8 +373,6 @@ a:hover .thumb img { transform: scale(1.04); }
 .rail .cta .perk b { margin-left: auto; font-size: 13px; }
 .btn-dark { display: block; padding: 12px 0; border-radius: 9px; background: #0a0a0a; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
 .rail h5 { font-size: 12px; font-weight: 500; color: #666; margin-bottom: 12px; }
-.sns { display: flex; gap: 10px; }
-.sns a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 800; }
 .rail-r .card { overflow: hidden; }
 .rail-r h4 { display: flex; align-items: center; gap: 8px; padding: 16px 16px 10px; font-size: 14px; }
 .rail-r h4 i { width: 8px; height: 8px; border-radius: 50%; background: var(--up); animation: blink 1.6s infinite; }
@@ -376,6 +381,11 @@ a:hover .thumb img { transform: scale(1.04); }
 .rail-r .thumb.wide { aspect-ratio: 220 / 150; }
 .rail-r .t { padding: 10px 16px 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-r .s { padding: 2px 16px 14px; font-size: 12px; color: var(--sub); }
+.rail-r .fresh a { display: block; transition: opacity .25s var(--ease); }
+.rail-r .fresh a.out { opacity: 0; }
+.rail-r .fresh .dots { display: flex; gap: 4px; margin-left: auto; }
+.rail-r .fresh .dots i { width: 5px; height: 5px; border-radius: 50%; background: #ddd; animation: none; transition: background .25s, width .25s; }
+.rail-r .fresh .dots i.on { width: 12px; border-radius: 3px; background: #111; }
 .rail-r .all { display: block; padding: 10px 0; border-top: 1px solid var(--line); font-size: 12px; font-weight: 700; text-align: center; }
 .btn-talk { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #ffe500; font-size: 13px; font-weight: 700; }
 .btn-talk i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #3a1d1d; color: #ffe500; font-style: normal; font-size: 12px; }
@@ -384,7 +394,7 @@ a:hover .thumb img { transform: scale(1.04); }
 /* ---------- 시트 / 드로어 / 토스트 ---------- */
 .dim { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .dim.show { opacity: 1; pointer-events: auto; }
-.sheet { position: fixed; left: 50%; bottom: 0; z-index: 80; width: 100%; max-width: var(--col); transform: translate(-50%, 105%); background: #fff; border-radius: 20px 20px 0 0; overflow: hidden; transition: transform .45s var(--ease); }
+.sheet { position: fixed; left: calc(50% + var(--push)); bottom: 0; z-index: 80; width: 100%; max-width: var(--col); transform: translate(-50%, 105%); background: #fff; border-radius: 20px 20px 0 0; overflow: hidden; transition: transform .45s var(--ease); }
 .sheet.show { transform: translate(-50%, 0); }
 .sheet .vis { position: relative; aspect-ratio: 2 / 1; background: #e9e6e1; overflow: hidden; }
 .sheet .vis img { width: 100%; height: 100%; object-fit: cover; }
@@ -397,7 +407,8 @@ a:hover .thumb img { transform: scale(1.04); }
 .sheet .acts button { flex: 1; height: 48px; border-radius: 10px; font-size: 14px; color: #555; }
 .sheet .acts .pri { background: #18181b; color: #fff; font-weight: 700; }
 
-.drawer { position: fixed; top: 0; bottom: 0; left: 50%; z-index: 80; width: min(320px, 86vw); margin-left: calc(min(var(--col), 100vw) / -2); background: #fff; transform: translateX(-110%); visibility: hidden; transition: transform .4s var(--ease), visibility .4s; overflow-y: auto; }
+/* 모바일: 화면을 어둡게 하지 않고 컬럼 전체를 덮는 메뉴가 오른쪽(햄버거 버튼 쪽)에서 들어온다 */
+.drawer { position: fixed; top: 0; bottom: 0; left: 50%; z-index: 80; width: min(var(--col), 100vw); margin-left: calc(min(var(--col), 100vw) / -2); background: #fff; transform: translateX(100%); visibility: hidden; transition: transform .4s var(--ease), visibility .4s; overflow-y: auto; overscroll-behavior: contain; }
 .drawer.show { transform: none; visibility: visible; }
 .drawer header { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--line); }
 .drawer header strong { font-size: 17px; }
@@ -405,8 +416,21 @@ a:hover .thumb img { transform: scale(1.04); }
 .drawer li a { display: flex; justify-content: space-between; padding: 12px 16px; font-size: 15px; font-weight: 500; }
 .drawer li a span { color: var(--sub); font-size: 12px; font-weight: 400; }
 .drawer li a:hover { background: var(--bg); }
+.drawer li a[aria-current] { color: var(--accent); font-weight: 700; }
 
-.toast { position: fixed; left: 50%; bottom: 84px; z-index: 90; max-width: 86vw; padding: 11px 18px; border-radius: 22px; background: rgba(17,17,17,.94); color: #fff; font-size: 13px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--ease); white-space: nowrap; }
+/* PC: 화면을 어둡게 하지 않고 햄버거 버튼 쪽(컬럼 오른쪽)에 사이드 메뉴로 열리며, 컬럼을 왼쪽으로 밀어낸다 */
+@media (min-width: 1240px) {
+  html.side-open { --push: calc(-1 * min(calc((var(--dw) + var(--dg)) / 2), 50vw - 614px)); }   /* 614 = 컬럼 절반 + 레일 간격 + 왼쪽 레일 + 여백 */
+  .drawer { width: var(--dw); margin-left: 0; left: calc(50% + var(--push) + var(--col) / 2 + var(--dg));
+    box-shadow: 0 0 40px rgba(0, 0, 0, .1); transform: translateX(16px); opacity: 0;
+    transition: left .45s var(--ease), transform .45s var(--ease), opacity .3s, visibility .45s; }
+  .drawer.show { transform: none; opacity: 1; }
+  html.side-open .rail-r { left: calc(50% + var(--push) + var(--col) / 2 + var(--dg) + var(--dw) + var(--rail-gap)); }
+}
+@media (min-width: 1240px) and (max-width: 1539px) { html.side-open .rail-r { opacity: 0; visibility: hidden; } }   /* 오른쪽 레일까지 둘 자리가 없으면 숨김 */
+html.no-anim *, html.no-anim *::before { transition: none !important; }
+
+.toast { position: fixed; left: calc(50% + var(--push)); bottom: 84px; z-index: 90; max-width: 86vw; padding: 11px 18px; border-radius: 22px; background: rgba(17,17,17,.94); color: #fff; font-size: 13px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--ease); white-space: nowrap; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .wrap.has-buybar ~ .toast { bottom: 150px; }   /* 하단 구매·주문 막대를 가리지 않게 */
 
@@ -736,7 +760,7 @@ a:hover .thumb img { transform: scale(1.04); }
 .ct-empty .heart-ic svg { width: 30px; height: 30px; }
 
 /* 되돌리기 막대 */
-.undo { position: fixed; left: 50%; bottom: 84px; z-index: 88; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 24px; background: rgba(17,17,17,.94); color: #fff; font-size: 13px; white-space: nowrap; transform: translate(-50%, 20px); opacity: 0; transition: opacity .25s, transform .35s var(--ease); }
+.undo { position: fixed; left: calc(50% + var(--push)); bottom: 84px; z-index: 88; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 24px; background: rgba(17,17,17,.94); color: #fff; font-size: 13px; white-space: nowrap; transform: translate(-50%, 20px); opacity: 0; transition: opacity .25s, transform .35s var(--ease); }
 .undo.show { opacity: 1; transform: translate(-50%, 0); }
 .undo button { padding: 7px 14px; border-radius: 16px; background: #fff; color: #111; font-size: 12px; font-weight: 700; }
 .wrap.has-buybar ~ .undo { bottom: 150px; }
@@ -838,7 +862,7 @@ mark { background: linear-gradient(transparent 55%, #f6dcc6 55%); color: inherit
 .acc table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
 .acc th, .acc td { padding: 7px 4px; border: 1px solid var(--line); }
 .acc th { background: #fafafa; font-weight: 600; }
-.buybar { position: fixed; left: 50%; bottom: 63px; z-index: 58; display: flex; gap: 8px; width: 100%; max-width: var(--col); padding: 10px 16px; transform: translateX(-50%); background: #fff; border-top: 1px solid var(--line); }
+.buybar { position: fixed; left: calc(50% + var(--push)); bottom: 63px; z-index: 58; display: flex; gap: 8px; width: 100%; max-width: var(--col); padding: 10px 16px; transform: translateX(-50%); background: #fff; border-top: 1px solid var(--line); }
 .buybar .heart { position: static; flex: none; width: 48px; height: 48px; border: 1px solid #e5e5e5; border-radius: 10px; background: #fff; }
 .buybar .b { flex: 1; height: 48px; border-radius: 10px; font-size: 15px; font-weight: 700; }
 .buybar .cart { border: 1px solid #111; }

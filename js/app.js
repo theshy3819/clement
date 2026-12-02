@@ -90,11 +90,10 @@
     ["홈", "index.html", page === "home"],
     ["SHOP", "shop.html", page === "shop" && !q.get("cat") && !q.get("sort") && !q.get("deal")],
     ["핫딜", "shop.html?deal=1", page === "shop" && q.get("deal"), "hot"],
+    ["리뷰", "index.html#review"],
     ["랭킹", "shop.html?sort=rank", page === "shop" && q.get("sort") === "rank", "dot"],
     ...CATS.map(c => [c, `shop.html?cat=${c}`, q.get("cat") === c]),
     ["신상품", "shop.html?sort=new", q.get("sort") === "new"],
-    ["브랜드", "index.html#about"],
-    ["쇼핑가이드", "index.html#guide"],
   ];
 
   function shell() {
@@ -141,7 +140,7 @@
       <div class="dim"></div>
       <aside class="drawer" aria-label="전체 메뉴" aria-hidden="true">
         <header><strong>${WORD}</strong><button class="icon-btn" data-close aria-label="메뉴 닫기">${I.close}</button></header>
-        <h6>CATEGORY</h6><ul>${CATS.map(c => `<li><a href="shop.html?cat=${c}">${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
+        <h6>CATEGORY</h6><ul>${CATS.map(c => `<li><a href="shop.html?cat=${c}"${q.get("cat") === c ? ' aria-current="page"' : ""}>${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
         <h6>TYPE</h6><ul>${[...new Map(P.map(p => [p.type, p])).values()].map(p => `<li><a href="shop.html?type=${p.type}">${p.typeKr}<span>${p.cat}</span></a></li>`).join("")}</ul>
         <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="wish.html">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
         <h6>ACCOUNT</h6><ul data-account></ul>
@@ -152,7 +151,9 @@
 
   function rails() {
     const rec = recent.all()[0] || P[0];
-    const fresh = P.find(p => p.isNew && p.id !== rec.id) || P[1];
+    const news = P.filter(p => p.isNew && p.id !== rec.id);
+    if (!news.length) news.push(P[1]);
+    const fresh = news[0];
     document.body.insertAdjacentHTML("beforeend", `
       <div class="rail rail-l">
         <div class="card"><div class="id"><span class="logo-chip dark">${MONO}</span><div><strong>클레망</strong><small>CLEMENT select shop</small></div></div>
@@ -160,19 +161,38 @@
         <div class="card cta"><h4>신규 회원 혜택</h4><small>지금 가입하면 <b>1만원 적립금</b></small>
           <ul class="perk"><li>첫 구매 쿠폰<b>10%</b></li><li>무료배송<b>전 상품</b></li><li>사이즈 교환<b>1회 무료</b></li></ul>
           <a class="btn-dark" data-rail-cta href="signup.html">가입하고 혜택 받기 →</a></div>
-        <div class="card"><h5>채널에서 소식 받기</h5><div class="sns">
-          <a href="#" data-soon="카카오톡 채널" style="background:#ffe500;color:#111" aria-label="카카오톡 채널">K</a>
-          <a href="#" data-soon="유튜브" style="background:#f00" aria-label="유튜브">▶</a>
-          <a href="#" data-soon="인스타그램" style="background:#111" aria-label="인스타그램">in</a></div></div>
       </div>
       <div class="rail rail-r">
         <div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "지금 인기"}</h4>
           <a href="${href(rec)}"><div class="thumb wide"><img src="${rec.img}" alt="${esc(rec.name)}"></div><div class="t">${esc(rec.name)}</div><div class="s">${won(rec.price)}</div></a>
           <a class="all" href="shop.html?sort=rank">랭킹 전체보기 →</a></div>
-        <div class="card"><h4>새로 들어온 상품</h4>
-          <a href="${href(fresh)}"><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>
+        <div class="card fresh"><h4>새로 들어온 상품${news.length > 1 ? `<span class="dots" aria-hidden="true">${news.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</h4>
+          <a href="${href(fresh)}" data-fresh><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>
         <a class="btn-talk" href="#" data-soon="카카오톡 문의"><i>K</i>카카오톡 문의</a>
       </div>`);
+    swapFresh(news);
+  }
+
+  // 오른쪽 레일 "새로 들어온 상품": 신상품을 몇 초마다 바꿔 보여준다 (마우스를 올리면 멈춤)
+  function swapFresh(news) {
+    const card = $(".rail-r .fresh"), a = $("[data-fresh]", card);
+    if (!card || news.length < 2) return;
+    const img = $("img", a), t = $(".t", a), s = $(".s", a), dots = $$(".dots i", card);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let i = 0, hold = false;
+    const show = n => {
+      i = (n + news.length) % news.length; const p = news[i];
+      const put = () => { a.href = href(p); img.src = p.img; img.alt = p.name; t.textContent = p.name; s.textContent = `${p.cat} · ${p.typeKr}`;
+        dots.forEach((d, k) => d.classList.toggle("on", k === i)); a.classList.remove("out"); };
+      if (calm) return put();
+      a.classList.add("out"); setTimeout(put, 250);
+    };
+    news.slice(1).forEach(p => { new Image().src = p.img; });   // 미리 받아 두어 바뀔 때 깜빡이지 않게
+    card.addEventListener("mouseenter", () => hold = true);
+    card.addEventListener("mouseleave", () => hold = false);
+    card.addEventListener("focusin", () => hold = true);
+    card.addEventListener("focusout", () => hold = false);
+    setInterval(() => { if (!hold && !document.hidden) show(i + 1); }, 3500);
   }
 
   // 로그인 여부에 따라 상단 띠 · 메뉴 · 레일 문구를 바꾼다
@@ -187,10 +207,15 @@
 
   function syncBadges() { const n = cart.count(); $$("[data-cart]").forEach(e => e.textContent = n || ""); }
 
+  // 모바일: 컬럼 전체를 덮는 메뉴 / PC(레일이 보이는 폭): 어둡게 하지 않고 컬럼을 밀어내는 사이드 메뉴
+  const wide = matchMedia("(min-width: 1240px)");
   function openDrawer(open) {
     const d = $(".drawer"); d.classList.toggle("show", open); d.setAttribute("aria-hidden", !open);
-    $(".dim").classList.toggle("show", open || !!$(".sheet.show"));
-    if (open) $("[data-close]", d).focus();
+    document.documentElement.classList.toggle("side-open", open);
+    $$('[data-open="drawer"]').forEach(b => b.setAttribute("aria-expanded", open));
+    $(".dim").classList.toggle("show", !!$(".sheet.show"));   // 메뉴는 화면을 어둡게 하지 않는다 (진입 팝업이 떠 있을 때만 유지)
+    sessionStorage.setItem("kl_side", open && wide.matches ? "1" : "");   // PC에서는 페이지를 옮겨도 열린 채로 둔다
+    if (open && !wide.matches) $("[data-close]", d).focus();
   }
 
   function bind() {
@@ -203,13 +228,18 @@
       if (e.target.closest("[data-logout]")) { e.preventDefault(); user.clear(); syncUser(); openDrawer(false); return toast("로그아웃했어요"); }
       const s = e.target.closest("[data-soon]");
       if (s) { e.preventDefault(); toast(`${s.dataset.soon} 기능은 준비 중입니다`); return; }
-      if (e.target.closest('[data-open="drawer"]')) return openDrawer(true);
+      if (e.target.closest('[data-open="drawer"]')) return openDrawer(!$(".drawer.show"));
       if (e.target.closest("[data-close]")) return openDrawer(false);
       if (e.target.classList.contains("dim")) { openDrawer(false); document.dispatchEvent(new CustomEvent("dim-click")); return; }
       const biz = e.target.closest(".biz > button");
       if (biz) { const o = biz.parentElement.classList.toggle("open"); biz.setAttribute("aria-expanded", o); biz.textContent = `사업자정보 ${o ? "▴" : "▾"}`; return; }
       if (e.target.closest(".fab .top")) window.scrollTo({ top: 0, behavior: "smooth" });
     });
+    wide.addEventListener("change", () => { if ($(".drawer.show")) openDrawer(true); });
+    if (wide.matches && sessionStorage.getItem("kl_side")) {   // 이전 페이지에서 열어 둔 사이드 메뉴는 움직임 없이 바로 연다
+      const h = document.documentElement; h.classList.add("no-anim"); openDrawer(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove("no-anim")));
+    }
     document.addEventListener("keydown", e => { if (e.key === "Escape") { openDrawer(false); document.dispatchEvent(new CustomEvent("dim-click")); } });
     const top = $(".fab .top");
     addEventListener("scroll", () => top.classList.toggle("show", scrollY > 500), { passive: true });

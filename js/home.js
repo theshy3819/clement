@@ -1,4 +1,4 @@
-/* 홈: 히어로 · 퀵메뉴 · 쿠폰 · 랭킹 · 카테고리 · 스타일 픽 · 룩 · 핫딜 · 신상품 · 가격대 · 리뷰 · 배너 · 가이드 */
+/* 홈: 히어로 · 퀵메뉴 · 쿠폰 · 리뷰 · 랭킹 · 카테고리 · 스타일 픽 · 룩 · 핫딜 · 신상품 · 가격대 · 배너 · 가이드 */
 (() => {
   const { P, $, $$, won, esc, byId, I, priceHtml, heartHtml, href, gridCard } = KL;
   const main = $("main");
@@ -84,6 +84,14 @@
       <span class="r">쿠폰<br>받기</span></a>
     <div class="band"></div>
 
+    <section class="sec" id="review" data-reveal>
+      <div class="sec-hd"><div><h2>리뷰 하이라이트</h2><p>샘플 리뷰 · 실제 구매 후기가 아닙니다</p></div></div>
+      <div class="hscroll">${REVIEWS.map(([id, who, n, t]) => { const p = byId(id); return `<a class="rv-card" href="${href(p)}#review">
+        <span class="top"><span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span><span><span class="pname">${esc(p.name)}</span>${star(n)}</span></span>
+        <p>${t}</p><small>${who} · 샘플 리뷰</small></a>`; }).join("")}</div>
+    </section>
+    <div class="band"></div>
+
     <section class="sec" id="ranking" data-reveal>
       <div class="sec-hd"><div><h2>실시간 전체 랭킹 TOP 10 🏆</h2><p><i class="live"></i>매시간 갱신 · ${hh}:00 기준</p></div><a class="more" href="shop.html?sort=rank">더 보기</a></div>
       <div class="chips" role="tablist" aria-label="랭킹 분류">${["전체", "가방", "신발", "의류"].map((c, i) => `<button class="chip${i ? "" : " on"}" role="tab" aria-selected="${!i}" data-rank="${c}">${c} 랭킹</button>`).join("")}</div>
@@ -143,13 +151,6 @@
     </section>
     <div class="band"></div>
 
-    <section class="sec" data-reveal>
-      <div class="sec-hd"><div><h2>리뷰 하이라이트</h2><p>샘플 리뷰 · 실제 구매 후기가 아닙니다</p></div></div>
-      <div class="hscroll">${REVIEWS.map(([id, who, n, t]) => { const p = byId(id); return `<a class="rv-card" href="${href(p)}#review">
-        <span class="top"><span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span><span><span class="pname">${esc(p.name)}</span>${star(n)}</span></span>
-        <p>${t}</p><small>${who} · 샘플 리뷰</small></a>`; }).join("")}</div>
-    </section>
-    <div class="band"></div>
 
     <section class="sec" data-reveal>
       <div class="duo">
