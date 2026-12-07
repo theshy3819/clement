@@ -3,10 +3,9 @@
   const { P, $, $$, won, esc, byId, I, cart, wish, toast, priceHtml, heartHtml, href } = KL;
   const main = $("main"), dim = $(".dim");
   const { BONUS, BONUS_PT, COUPON, POINT } = KL.RULES;
-  const SIZES = { "신발": [230, 240, 250, 260, 270, 280], "의류": ["S", "M", "L", "XL"] };
-  const sizesOf = p => SIZES[p.cat] || ["FREE"];
-  const soldOf = p => SIZES[p.cat] ? sizesOf(p)[p.rank % sizesOf(p).length] : null;   // 상세 페이지와 같은 샘플 품절 규칙
+  const { sizesOf, isSold, sizeTitle } = KL;
   const key = i => `${i.id}|${i.size}`;
+  const soldItem = i => isSold(byId(i.id), i.size);   // 담은 뒤 품절된 옵션은 선택·주문에서 뺀다
   const round10 = n => Math.round(n / 10) * 10;
 
   // 선택 해제한 상품 · 쿠폰 · 포장 여부는 탭을 닫기 전까지 기억한다
@@ -39,7 +38,8 @@
     }
 
     [...off].forEach(k => { if (!items.some(i => key(i) === k)) off.delete(k); });   // 사라진 상품의 선택 기록 정리
-    const sel = items.filter(i => !off.has(key(i)));
+    const sel = items.filter(i => !off.has(key(i)) && !soldItem(i));
+    const pickable = items.filter(i => !soldItem(i));
     const sum = fn => sel.reduce((a, i) => a + fn(byId(i.id)) * i.qty, 0);
     const goods = sum(p => p.orig || p.price), sub = sum(p => p.price), dealOff = goods - sub;
     const couponOff = coupon ? round10(sub * COUPON) : 0, total = sub - couponOff;
@@ -51,11 +51,11 @@
       <div class="ct-prog"><p>${bonus ? `<b>${won(BONUS_PT)}</b> 추가 적립 조건을 채웠어요 🎉` : `<b>${won(BONUS - sub)}</b> 더 담으면 ${won(BONUS_PT)} 추가 적립`}</p>
         <div class="bar"><i style="width:${Math.min(100, Math.round(sub / BONUS * 100))}%"></i></div><small>${won(BONUS)} 이상 구매 시 · 샘플 혜택</small></div>
 
-      <div class="ct-tools"><label><input type="checkbox" id="all" ${sel.length === items.length ? "checked" : ""}>전체 선택 <span>(${sel.length}/${items.length})</span></label>
+      <div class="ct-tools"><label><input type="checkbox" id="all" ${pickable.length && sel.length === pickable.length ? "checked" : ""}>전체 선택 <span>(${sel.length}/${items.length})</span></label>
         <button data-delsel ${sel.length ? "" : "disabled"}>선택 삭제</button></div>
-      <ul class="ct-list">${items.map((i, n) => { const p = byId(i.id), on = !off.has(key(i)); return `<li class="${on ? "" : "off"}">
-        <input type="checkbox" data-ck="${n}" ${on ? "checked" : ""} aria-label="${esc(p.name)} 선택">
-        <a class="thumb" href="${href(p)}">${p.off ? `<span class="flag deal-f">${p.off}%</span>` : ""}<img src="${p.img}" alt="${esc(p.name)}"></a>
+      <ul class="ct-list">${items.map((i, n) => { const p = byId(i.id), sold = soldItem(i), on = !sold && !off.has(key(i)); return `<li class="${on ? "" : "off"}">
+        <input type="checkbox" data-ck="${n}" ${on ? "checked" : ""} ${sold ? "disabled" : ""} aria-label="${esc(p.name)} 선택">
+        <a class="thumb" href="${href(p)}">${sold ? '<span class="flag sold">품절</span>' : p.off ? `<span class="flag deal-f">${p.off}%</span>` : ""}<img src="${p.img}" alt="${esc(p.name)}"></a>
         <div class="info"><div class="brand">${esc(p.en)}</div><a class="pname" href="${href(p)}">${esc(p.name)}</a>
           <button class="optbtn" data-opt="${n}" ${sizesOf(p).length > 1 ? "" : "disabled"}>${esc(String(i.size))} · ${esc(p.color)}${sizesOf(p).length > 1 ? "<span>변경</span>" : ""}</button>
           <div class="line"><div class="qty"><button data-q="-1" data-n="${n}" aria-label="수량 줄이기" ${i.qty <= 1 ? "disabled" : ""}>−</button><span aria-live="polite">${i.qty}</span><button data-q="1" data-n="${n}" aria-label="수량 늘리기" ${i.qty >= 9 ? "disabled" : ""}>+</button></div>
@@ -100,9 +100,9 @@
     job = { p, size: sizesOf(p).length > 1 ? current : "FREE", done }; opener = from;
     sheet.innerHTML = `<header><b>${title}</b><button class="icon-btn" data-qclose aria-label="닫기">${I.close}</button></header>
       <div class="qrow"><span class="thumb"><img src="${p.img}" alt=""></span><span><span class="brand">${esc(p.en)}</span><span class="pname">${esc(p.name)}</span>${priceHtml(p)}</span></div>
-      <h4>${p.cat === "신발" ? "사이즈 (mm)" : sizesOf(p).length > 1 ? "사이즈" : "옵션"}</h4>
+      <h4>${esc(sizeTitle(p))}</h4>
       <div class="sizes" role="radiogroup" aria-label="옵션">${sizesOf(p).map(s => { const on = String(s) === String(job.size);
-        return `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-qsize="${s}" ${s === soldOf(p) && !on ? "disabled" : ""}>${s}</button>`; }).join("")}</div>
+        return `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-qsize="${esc(s)}" ${isSold(p, s) && !on ? "disabled" : ""}>${esc(s)}</button>`; }).join("")}</div>
       <div class="acts"><button data-qclose>취소</button><button class="pri" data-qdone>${action}</button></div>`;
     sheet.classList.add("show"); dim.classList.add("show"); $("button", sheet).focus();
   }
@@ -118,7 +118,7 @@
     const t = e.target, items = cart.items();
     const add = t.closest("[data-add]");
     if (add) { e.preventDefault(); const p = byId(add.dataset.add);
-      return openOpt(p, null, "장바구니 담기", "담기", s => { cart.add(p.id, s); draw(); toast("장바구니에 담았어요"); }, add); }
+      return openOpt(p, null, "장바구니 담기", "담기", s => { if (!cart.add(p.id, s)) return; draw(); toast("장바구니에 담았어요"); }, add); }
     const qb = t.closest(".ct-list [data-q]");
     if (qb) { const it = items[+qb.dataset.n]; it.qty = Math.max(1, Math.min(9, it.qty + +qb.dataset.q)); cart.save(items); draw();
       const again = $(`.ct-list [data-q="${qb.dataset.q}"][data-n="${qb.dataset.n}"]`); return (again && !again.disabled ? again : $(`.ct-list [data-n="${qb.dataset.n}"]:not(:disabled)`))?.focus(); }
@@ -138,7 +138,7 @@
   });
   main.addEventListener("change", e => {
     const items = cart.items();
-    if (e.target.id === "all") { e.target.checked ? off.clear() : items.forEach(i => off.add(key(i))); }
+    if (e.target.id === "all") { e.target.checked ? off.clear() : items.forEach(i => off.add(key(i))); }   // 품절 항목은 off 와 무관하게 늘 빠진다
     else if (e.target.dataset.ck) { const k = key(items[+e.target.dataset.ck]); e.target.checked ? off.delete(k) : off.add(k); }
     else return;
     const back = e.target.id === "all" ? "#all" : `[data-ck="${e.target.dataset.ck}"]`;

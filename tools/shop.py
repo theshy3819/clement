@@ -160,7 +160,7 @@ def check_product(p, terms, cat_list, type_map, real_rules=True):
             e.append(f"{pid}: 할인 상품은 남은 수량(stock)이 필요합니다 (핫딜에 표시됨)")
         sizes = [str(x) for x in (p.get("sizes") or [])]
         for s in p.get("soldOut") or []:
-            if str(s) not in sizes:
+            if str(s) not in sizes and not (not sizes and str(s) == "FREE"):   # 단일 사이즈 상품의 전체 품절은 "FREE"
                 e.append(f"{pid}: 품절 사이즈 '{s}' 가 사이즈 목록에 없습니다")
         if not re.fullmatch(r"[A-Z0-9 &'\-.]+", str(p.get("en", ""))):
             e.append(f"{pid}: 영문명(en)은 영어 대문자로 써 주세요 (예: LEATHER TOTE BAG)")
@@ -383,7 +383,7 @@ def cmd_list(real_only):
     for p in products:
         if real_only and not p.get("real"):
             continue
-        tag = "실제" if p.get("real") else "샘플"
+        tag = ("실제" if p.get("real") else "샘플") + (" · 숨김" if p.get("hidden") else "")
         print(f"{p['id']}  [{tag}] {p['cat']}/{p['typeKr']}  {p['name']}  {p['price']:,}원" + (f"  (정가 {p['orig']:,}, {p['off']}%)" if p.get("orig") else ""))
 
 

@@ -203,13 +203,12 @@
 
   let pick = null, pickSize = null;
   function quick(p, from) {
-    const OPT = { "신발": [230, 240, 250, 260, 270, 280], "의류": ["S", "M", "L", "XL"] }[p.cat];
-    const sizes = OPT || ["FREE"], sold = OPT ? sizes[p.rank % sizes.length] : null;   // 상세 페이지와 같은 샘플 품절 규칙
-    pick = p; pickSize = OPT ? null : "FREE";
+    const sizes = KL.sizesOf(p), many = sizes.length > 1;   // 사이즈 · 품절 규칙은 app.js 공용
+    pick = p; pickSize = many ? null : "FREE";
     qsheet.innerHTML = `<header><b>바로 담기</b><button class="icon-btn" data-qclose aria-label="닫기">${I.close}</button></header>
       <div class="qrow"><span class="thumb"><img src="${p.img}" alt=""></span><span><span class="brand">${esc(p.en)}</span><span class="pname">${esc(p.name)}</span>${priceHtml(p)}</span></div>
-      <h4>${p.cat === "신발" ? "사이즈 (mm)" : OPT ? "사이즈" : "옵션"}</h4>
-      <div class="sizes" role="radiogroup" aria-label="옵션">${sizes.map(s => `<button role="radio" aria-checked="${!OPT}" class="${OPT ? "" : "on"}" data-qsize="${s}" ${s === sold ? "disabled" : ""}>${s}</button>`).join("")}</div>
+      <h4>${esc(KL.sizeTitle(p))}</h4>
+      <div class="sizes" role="radiogroup" aria-label="옵션">${sizes.map(s => `<button role="radio" aria-checked="${!many}" class="${many ? "" : "on"}" data-qsize="${esc(s)}" ${KL.isSold(p, s) ? "disabled" : ""}>${esc(s)}</button>`).join("")}</div>
       <div class="acts"><a href="${href(p)}">상세 보기</a><button class="pri" data-qadd>장바구니 담기</button></div>`;
     openSheet(qsheet, from);
   }
@@ -217,7 +216,7 @@
     const b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-qclose")) return closeSheets();
     if (b.dataset.qsize) { pickSize = b.dataset.qsize; $$("[data-qsize]", qsheet).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); return; }
-    if (b.hasAttribute("data-qadd")) { if (!pickSize) return toast("사이즈를 선택해 주세요"); cart.add(pick.id, String(pickSize)); closeSheets(); toast("장바구니에 담았어요"); }
+    if (b.hasAttribute("data-qadd")) { if (!pickSize) return toast("사이즈를 선택해 주세요"); if (!cart.add(pick.id, String(pickSize))) return; closeSheets(); toast("장바구니에 담았어요"); }
   });
 
   /* ---------- 이벤트 ---------- */

@@ -1,6 +1,6 @@
 /* 공통: 헤더 · 레일 · 푸터 · 하단내비 · 장바구니/찜 저장소 */
 (() => {
-  const P = window.PRODUCTS;
+  const P = window.PRODUCTS.filter(p => !p.hidden);   // 관리자에서 숨긴 상품은 사이트 어디에도 나오지 않는다
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const won = n => n.toLocaleString("ko-KR") + "원";
@@ -42,10 +42,13 @@
   const cart = {
     items: () => store.get("kl_cart", []).filter(i => byId(i.id)),
     count: () => cart.items().reduce((a, i) => a + i.qty, 0),
+    // 품절 옵션은 담지 않고 false 를 돌려준다 (부르는 쪽은 false 면 성공 안내를 띄우지 않는다)
     add(id, size, qty = 1) {
+      const p = byId(id);
+      if (!p || isSold(p, size)) { toast(p && allSold(p) ? "품절된 상품이에요" : "품절된 옵션이에요"); return false; }
       const it = cart.items(); const hit = it.find(i => i.id === id && i.size === size);
       hit ? hit.qty += qty : it.push({ id, size, qty });
-      store.set("kl_cart", it); syncBadges();
+      store.set("kl_cart", it); syncBadges(); return true;
     },
     save(it) { store.set("kl_cart", it); syncBadges(); },
   };
@@ -76,7 +79,7 @@
   const heartHtml = p => `<button class="heart${wish.has(p.id) ? " on" : ""}" data-wish="${p.id}" aria-label="찜하기" aria-pressed="${wish.has(p.id)}">${I.heart}</button>`;
   const href = p => `product.html?id=${p.id}`;
   const gridCard = p => `<a href="${href(p)}">
-      <div class="thumb">${p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}
+      <div class="thumb">${allSold(p) ? '<span class="flag sold">SOLD OUT</span>' : p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}
         <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${heartHtml(p)}</div>
       <div class="brand">${esc(p.en)}</div>
       <div class="pname">${esc(p.name)}</div>${priceHtml(p)}
@@ -125,7 +128,7 @@
         <div class="biz"><button aria-expanded="false">사업자정보 ▾</button>
           <dl><dt class="sr">사업자정보</dt><dd>상호: (입력 필요) · 대표: (입력 필요)</dd><dd>사업자등록번호: (입력 필요) · 통신판매업신고: (입력 필요)</dd><dd>주소: (입력 필요) · 고객센터: (입력 필요)</dd></dl>
           <div class="links"><a href="#" data-soon="회사소개">회사소개</a>·<a href="#" data-soon="이용약관">이용약관</a>·<a href="#" data-soon="취소/환불 규정">취소/환불</a>·<a href="#" data-soon="개인정보처리방침">개인정보처리방침</a></div>
-          <div>© 2026 CLEMENT. 디자인 시안 — 상품·가격·사진은 모두 가상의 샘플입니다.</div></div>
+          <div>© 2026 CLEMENT.${P.some(p => !p.real) ? " 디자인 시안 — 샘플 상품의 가격·사진·리뷰는 가상입니다." : ""}</div></div>
       </footer>`);
 
     document.body.insertAdjacentHTML("beforeend", `
@@ -150,9 +153,10 @@
   }
 
   function rails() {
+    // 상품이 적거나 없을 때도 깨지지 않게: 보여줄 상품이 없으면 그 카드를 뺀다
     const rec = recent.all()[0] || P[0];
-    const news = P.filter(p => p.isNew && p.id !== rec.id);
-    if (!news.length) news.push(P[1]);
+    const news = P.filter(p => p.isNew && (!rec || p.id !== rec.id));
+    if (!news.length && P.find(p => p !== rec)) news.push(P.find(p => p !== rec));
     const fresh = news[0];
     document.body.insertAdjacentHTML("beforeend", `
       <div class="rail rail-l">
@@ -163,11 +167,11 @@
           <a class="btn-dark" data-rail-cta href="signup.html">가입하고 혜택 받기 →</a></div>
       </div>
       <div class="rail rail-r">
-        <div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "지금 인기"}</h4>
+        ${rec ? `<div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "지금 인기"}</h4>
           <a href="${href(rec)}"><div class="thumb wide"><img src="${rec.img}" alt="${esc(rec.name)}"></div><div class="t">${esc(rec.name)}</div><div class="s">${won(rec.price)}</div></a>
-          <a class="all" href="shop.html?sort=rank">랭킹 전체보기 →</a></div>
-        <div class="card fresh"><h4>새로 들어온 상품${news.length > 1 ? `<span class="dots" aria-hidden="true">${news.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</h4>
-          <a href="${href(fresh)}" data-fresh><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>
+          <a class="all" href="shop.html?sort=rank">랭킹 전체보기 →</a></div>` : ""}
+        ${fresh ? `<div class="card fresh"><h4>새로 들어온 상품${news.length > 1 ? `<span class="dots" aria-hidden="true">${news.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</h4>
+          <a href="${href(fresh)}" data-fresh><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>` : ""}
         <a class="btn-talk" href="#" data-soon="카카오톡 문의"><i>K</i>카카오톡 문의</a>
       </div>`);
     swapFresh(news);
@@ -175,8 +179,9 @@
 
   // 오른쪽 레일 "새로 들어온 상품": 신상품을 몇 초마다 바꿔 보여준다 (마우스를 올리면 멈춤)
   function swapFresh(news) {
-    const card = $(".rail-r .fresh"), a = $("[data-fresh]", card);
+    const card = $(".rail-r .fresh");
     if (!card || news.length < 2) return;
+    const a = $("[data-fresh]", card);
     const img = $("img", a), t = $(".t", a), s = $(".s", a), dots = $$(".dots i", card);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let i = 0, hold = false;
@@ -326,9 +331,13 @@
   }
 
   /* ---- 옵션 선택 시트 (여러 페이지 공용) ---- */
+  // 사이즈 · 품절: 실제 상품은 등록한 값, 샘플은 카테고리별 샘플 규칙 (모든 페이지가 이 함수를 쓴다)
   const SIZES = { "신발": [230, 240, 250, 260, 270, 280], "의류": ["S", "M", "L", "XL"] };
-  const sizesOf = p => SIZES[p.cat] || ["FREE"];
-  const soldOf = p => SIZES[p.cat] ? sizesOf(p)[p.rank % sizesOf(p).length] : null;   // 샘플 품절 규칙
+  const sizesOf = p => p.real ? (p.sizes && p.sizes.length ? p.sizes : ["FREE"]) : SIZES[p.cat] || ["FREE"];
+  const soldList = p => p.real ? (p.soldOut || []).map(String) : SIZES[p.cat] ? [String(sizesOf(p)[p.rank % sizesOf(p).length])] : [];
+  const isSold = (p, s) => soldList(p).includes(String(s));
+  const allSold = p => sizesOf(p).every(s => isSold(p, s));
+  const sizeTitle = p => p.real && p.sizeLabel ? p.sizeLabel : p.cat === "신발" && sizesOf(p).length > 1 ? "사이즈 (mm)" : sizesOf(p).length > 1 ? "사이즈" : "옵션";
   let osheet = null, ojob = null;
   function closeOpt(cancelled) {
     const j = ojob; ojob = null;
@@ -353,16 +362,16 @@
     ojob = { size: many ? (o.current == null ? null : String(o.current)) : "FREE", done: o.done, cancel: o.cancel, from: o.from };
     osheet.innerHTML = `<header><b>${esc(o.title || "옵션 선택")}</b><button class="icon-btn" data-oclose aria-label="닫기">${I.close}</button></header>
       <div class="qrow"><span class="thumb"><img src="${p.img}" alt=""></span><span><span class="brand">${esc(p.en)}</span><span class="pname">${esc(p.name)}</span>${priceHtml(p)}</span></div>
-      <h4>${p.cat === "신발" ? "사이즈 (mm)" : many ? "사이즈" : "옵션"}</h4>
+      <h4>${esc(sizeTitle(p))}</h4>
       <div class="sizes" role="radiogroup" aria-label="옵션">${sizesOf(p).map(s => { const on = String(s) === ojob.size;
-        return `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-osize="${s}" ${s === soldOf(p) && !on ? "disabled" : ""}>${s}</button>`; }).join("")}</div>
+        return `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-osize="${esc(s)}" ${isSold(p, s) && !on ? "disabled" : ""}>${esc(s)}</button>`; }).join("")}</div>
       <div class="acts"><button data-oclose>취소</button><button class="pri" data-odone>${esc(o.action || "확인")}</button></div>`;
     osheet.classList.add("show"); $(".dim").classList.add("show"); $("button", osheet).focus();
   }
 
   // 시안용 샘플 혜택 기준: 추가 적립 기준 금액 · 추가 적립액 · 쿠폰 할인율 · 기본 적립률
   const RULES = { BONUS: 500000, BONUS_PT: 5000, COUPON: 0.1, POINT: 0.01 };
-  window.KL = { optSheet, sizesOf, soldOf, user, syncUser, RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
+  window.KL = { optSheet, sizesOf, isSold, allSold, sizeTitle, user, syncUser, RULES, arrows, MONO, WORD, CATS, P, $, $$, won, esc, byId, I, cart, wish, recent, toast, priceHtml, heartHtml, href, gridCard, syncBadges };
   shell(); bind(); syncBadges(); syncUser(); dragScroll();
   document.addEventListener("DOMContentLoaded", arrows);   // 페이지 스크립트가 본문을 그린 뒤 실행
 })();

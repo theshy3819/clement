@@ -73,7 +73,8 @@
 
   main.addEventListener("click", e => {
     const rb = e.target.closest("[data-rebuy]");
-    if (rb) { const o = orders[+rb.dataset.rebuy]; o.items.forEach(i => cart.add(i.id, String(i.size), i.qty)); toast(`${o.items.length}종을 장바구니에 다시 담았어요`);
+    if (rb) { const o = orders[+rb.dataset.rebuy]; const n = o.items.filter(i => !KL.isSold(byId(i.id), i.size)).filter(i => cart.add(i.id, String(i.size), i.qty)).length;
+      toast(n === o.items.length ? `${n}종을 장바구니에 다시 담았어요` : n ? `${n}종을 담았어요 · 품절 ${o.items.length - n}종 제외` : "모두 품절된 상품이에요");
       $$(".my-stats b")[3].textContent = `${cart.count()}개`; return; }
     if (e.target.closest("#logout")) { user.clear(); location.href = "login.html"; }
   });

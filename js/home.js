@@ -2,7 +2,7 @@
 (() => {
   const { P, $, $$, won, esc, byId, I, priceHtml, heartHtml, href, gridCard } = KL;
   const main = $("main");
-  const first = fn => P.find(fn) || P[0];
+  const first = fn => P.find(fn);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const M = n => `assets/mock/${n}.webp`;
 
@@ -16,7 +16,7 @@
   ];
   const QUICK = [
     ["SHOP", "shop.html", I.grid], ["핫딜", "shop.html?deal=1", I.fire, "HOT"], ["랭킹", "shop.html?sort=rank", I.trophy], ["신상품", "shop.html?sort=new", I.spark], ["특가", "shop.html?sort=low", I.tag],
-    ...KL.CATS.map(c => [c.replace("시계·", ""), `shop.html?cat=${c}`, first(p => p.cat === c)]),
+    ...KL.CATS.map(c => [c.replace("시계·", ""), `shop.html?cat=${c}`, first(p => p.cat === c) || I.tag]),
   ];
   const PICKS = [
     { id: "c12", em: "카멜 코트", t: " 하나면 충분해요", to: "shop.html?type=Coat" },
@@ -47,6 +47,11 @@
     ["사이즈 가이드", "신발 · 의류 사이즈 고르는 법", I.ruler], ["소재 관리법", "가죽 · 니트 · 금속 손질", I.care],
     ["선물 포장", "쇼핑백 · 기프트 카드 안내", I.tag], ["배송 · 교환 안내", "무료배송 · 수령 후 7일 이내", I.truck],
   ];
+  // 홈에 고정된 샘플 상품을 관리자에서 숨기거나 지워도 깨지지 않게, 지금 보이는 상품만 남긴다
+  const slides = HERO.filter(s => !s.id || byId(s.id));
+  const picks = PICKS.filter(k => byId(k.id));
+  const looks = LOOKS.map(l => ({ ...l, ids: l.ids.filter(byId) })).filter(l => l.ids.length >= 2);
+  const reviews = REVIEWS.filter(([id]) => byId(id));
   const types = [...new Map(P.map(p => [p.type, p])).values()];
   const deals = P.filter(p => p.off).sort((a, b) => b.off - a.off);
   const news = P.filter(p => p.isNew);
@@ -58,9 +63,9 @@
       <div class="thumb">${i < 3 ? `<span class="rank-no r${i + 1}">${i + 1}</span>` : ""}<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${heartHtml(p)}</div>
       <div class="rank-row"><b>${i + 1}</b>${p.delta > 0 ? `<span class="up">▲${p.delta}</span>` : p.delta < 0 ? `<span class="down">▼${-p.delta}</span>` : '<span class="nw">NEW</span>'}</div>
       <div class="brand">CLEMENT</div><div class="pname">${esc(p.name)}</div>${priceHtml(p)}
-      <div class="meta">리뷰 ${p.reviews}건</div></a>`;
-  const tile = ({ c, list }, cls = "") => `<a class="tile ${cls}" href="shop.html?cat=${c}" style="background:${list[0].bg}">
-      <img src="${list[0].img}" alt="" loading="lazy"><span class="tx"><b>${c}</b><small>${list.length}개 상품 →</small></span></a>`;
+      ${p.real ? "" : `<div class="meta">리뷰 ${p.reviews}건</div>`}</a>`;
+  const tile = ({ c, list }, cls = "") => `<a class="tile ${cls}" href="shop.html?cat=${c}" style="background:${list.length ? list[0].bg : "var(--tile)"}">
+      ${list.length ? `<img src="${list[0].img}" alt="" loading="lazy">` : ""}<span class="tx"><b>${c}</b><small>${list.length ? `${list.length}개 상품 →` : "준비 중"}</small></span></a>`;
   const lookRow = p => `<li><a href="${href(p)}"><span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span>
       <span class="tx"><span class="brand">${esc(p.en)}</span><span class="pname">${esc(p.name)}</span>${priceHtml(p)}</span></a>${heartHtml(p)}</li>`;
   const hh = String(new Date().getHours()).padStart(2, "0");
@@ -68,11 +73,11 @@
   main.innerHTML = `
     <h1 class="sr">CLEMENT 클레망 — 셀렉트샵</h1>
     <section class="hero" aria-roledescription="carousel" aria-label="프로모션">
-      <div class="hero-track">${HERO.map((s, i) => `<a class="slide" href="${s.to}" style="background:${s.id ? byId(s.id).bg : "#2a2420"}">
+      <div class="hero-track">${slides.map((s, i) => `<a class="slide" href="${s.to}" style="background:${s.id ? byId(s.id).bg : "#2a2420"}">
         <img src="${s.id ? byId(s.id).img : s.img}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
         <div class="cap"><div class="eyebrow">${s.eye}</div><h2>${s.h}</h2><p>${s.p}</p><span class="cta">보러가기 →</span></div></a>`).join("")}</div>
-      <div class="hero-bars" aria-hidden="true">${HERO.map(() => "<i><u></u></i>").join("")}</div>
-      <div class="hero-count" aria-hidden="true">1 / ${HERO.length}</div>
+      <div class="hero-bars" aria-hidden="true">${slides.map(() => "<i><u></u></i>").join("")}</div>
+      <div class="hero-count" aria-hidden="true">1 / ${slides.length}</div>
       <button class="hero-nav prev" aria-label="이전 배너">${I.up}</button><button class="hero-nav next" aria-label="다음 배너">${I.up}</button>
     </section>
 
@@ -84,20 +89,20 @@
       <span class="r">쿠폰<br>받기</span></a>
     <div class="band"></div>
 
-    <section class="sec" id="review" data-reveal>
+    ${reviews.length ? `<section class="sec" id="review" data-reveal>
       <div class="sec-hd"><div><h2>리뷰 하이라이트</h2><p>샘플 리뷰 · 실제 구매 후기가 아닙니다</p></div></div>
-      <div class="hscroll">${REVIEWS.map(([id, who, n, t]) => { const p = byId(id); return `<a class="rv-card" href="${href(p)}#review">
+      <div class="hscroll">${reviews.map(([id, who, n, t]) => { const p = byId(id); return `<a class="rv-card" href="${href(p)}#review">
         <span class="top"><span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span><span><span class="pname">${esc(p.name)}</span>${star(n)}</span></span>
         <p>${t}</p><small>${who} · 샘플 리뷰</small></a>`; }).join("")}</div>
     </section>
-    <div class="band"></div>
+    <div class="band"></div>` : ""}
 
-    <section class="sec" id="ranking" data-reveal>
+    ${P.length ? `<section class="sec" id="ranking" data-reveal>
       <div class="sec-hd"><div><h2>실시간 전체 랭킹 TOP 10 🏆</h2><p><i class="live"></i>매시간 갱신 · ${hh}:00 기준</p></div><a class="more" href="shop.html?sort=rank">더 보기</a></div>
       <div class="chips" role="tablist" aria-label="랭킹 분류">${["전체", "가방", "신발", "의류"].map((c, i) => `<button class="chip${i ? "" : " on"}" role="tab" aria-selected="${!i}" data-rank="${c}">${c} 랭킹</button>`).join("")}</div>
       <div class="hscroll" id="rankList"></div>
     </section>
-    <div class="band"></div>
+    <div class="band"></div>` : ""}
 
     <section class="sec" data-reveal>
       <div class="sec-hd"><div><h2>카테고리</h2><p>SHOP BY CATEGORY</p></div><a class="more" href="shop.html">전체 상품</a></div>
@@ -106,25 +111,25 @@
     </section>
     <div class="band"></div>
 
-    <section class="sec" data-reveal>
+    ${picks.length ? `<section class="sec" data-reveal>
       <div class="sec-hd"><div><h2>스타일 픽</h2><p>STYLE PICK</p></div><a class="more" href="shop.html">더보기</a></div>
-      <div class="hscroll">${PICKS.map(k => `<a class="pick" href="${k.to}" style="background:${byId(k.id).bg}">
+      <div class="hscroll">${picks.map(k => `<a class="pick" href="${k.to}" style="background:${byId(k.id).bg}">
         <img src="${byId(k.id).img}" alt="" loading="lazy">
         <div class="in"><span class="pill">✦ STYLE PICK</span><h3><em>${k.em}</em>${k.t}</h3><span class="go">전체 보기 →</span></div></a>`).join("")}</div>
-    </section>
+    </section>` : ""}
 
     <a class="wide-banner" href="shop.html?sort=new" data-reveal><img src="${M("edit-01")}" alt="" loading="lazy">
       <span class="tx"><small>WINTER ESSENTIALS</small><b>이번 시즌<br>기본 아이템</b><em>니트 · 데님 · 스니커즈 · 토트 →</em></span></a>
     <div class="band"></div>
 
-    <section class="sec" data-reveal>
+    ${looks.length ? `<section class="sec" data-reveal>
       <div class="sec-hd"><div><h2>Shop the Look</h2><p>한 장면에 담긴 상품 모아보기</p></div></div>
-      <div class="chips" role="tablist" aria-label="룩 선택">${LOOKS.map((l, i) => `<button class="chip${i ? "" : " on"}" role="tab" aria-selected="${!i}" data-look="${i}">${l.name}</button>`).join("")}</div>
+      <div class="chips" role="tablist" aria-label="룩 선택">${looks.map((l, i) => `<button class="chip${i ? "" : " on"}" role="tab" aria-selected="${!i}" data-look="${i}">${l.name}</button>`).join("")}</div>
       <div class="look" id="look"></div>
     </section>
-    <div class="band"></div>
+    <div class="band"></div>` : ""}
 
-    <section class="sec deal-sec" data-reveal>
+    ${deals.length ? `<section class="sec deal-sec" data-reveal>
       <div class="sec-hd"><div><h2>이번 주 핫딜</h2><p>수량 한정 · 품절 시 종료</p></div><a class="more" href="shop.html?deal=1">전체보기 ›</a></div>
       <div class="timer" role="timer" aria-label="핫딜 종료까지 남은 시간"><span>종료까지</span><b id="tD">0</b>일<b id="tH">00</b>:<b id="tM">00</b>:<b id="tS">00</b></div>
       <div class="hscroll">${deals.map(p => `<a class="deal" href="${href(p)}">
@@ -133,23 +138,23 @@
         <div><s>${won(p.orig)}</s><span class="now">${won(p.price)}</span></div>
         <div class="stock"><i><u style="width:${100 - p.stock * 16}%"></u></i><span>남은 ${p.stock}개</span></div></a>`).join("")}</div>
     </section>
-    <div class="band"></div>
+    <div class="band"></div>` : ""}
 
-    <section class="sec" data-reveal>
+    ${news.length ? `<section class="sec" data-reveal>
       <div class="sec-hd"><div><h2>신상품</h2><p>NEW ARRIVALS</p></div><a class="more" href="shop.html?sort=new">더보기</a></div>
       <div class="hscroll">${news.map(p => `<a class="pick" href="${href(p)}" style="background:${p.bg}">
         <img src="${p.img}" alt="${esc(p.name)}" loading="lazy">
         <span class="who"><i>★</i>NEW</span>
         <div class="in"><div class="brand">${esc(p.en)}</div><h3>${esc(p.name)}</h3><div class="price">${won(p.price)}</div></div></a>`).join("")}</div>
     </section>
-    <div class="band"></div>
+    <div class="band"></div>` : ""}
 
-    <section class="sec" data-reveal>
+    ${P.length ? `<section class="sec" data-reveal>
       <div class="sec-hd"><div><h2>가격대별 추천</h2><p>예산에 맞춰 골라보세요</p></div><a class="more" id="bandMore" href="shop.html">더 보기</a></div>
       <div class="chips" role="tablist" aria-label="가격대">${BANDS.map((b, i) => `<button class="chip${i === 1 ? " on" : ""}" role="tab" aria-selected="${i === 1}" data-band="${i}">${b.label}</button>`).join("")}</div>
       <div class="grid flush" id="bandGrid"></div>
     </section>
-    <div class="band"></div>
+    <div class="band"></div>` : ""}
 
 
     <section class="sec" data-reveal>
@@ -185,23 +190,23 @@
 
   /* 랭킹 */
   const rankList = $("#rankList");
-  const drawRank = c => { rankList.innerHTML = P.filter(p => c === "전체" || p.cat === c).slice(0, 10).map(rankCard).join(""); rankList.scrollLeft = 0; };
-  drawRank("전체"); tabset("data-rank", drawRank);
+  if (rankList) { const drawRank = c => { rankList.innerHTML = P.filter(p => c === "전체" || p.cat === c).slice(0, 10).map(rankCard).join(""); rankList.scrollLeft = 0; };
+  drawRank("전체"); tabset("data-rank", drawRank); }
 
   /* Shop the Look */
   const look = $("#look");
-  const drawLook = i => { const l = LOOKS[i], list = l.ids.map(byId);
+  if (look) { const drawLook = i => { const l = looks[i], list = l.ids.map(byId);
     look.innerHTML = `<div class="shot"><img src="${l.img}" alt="${l.name}" loading="lazy"><span class="cap"><b>${l.name}</b>${l.sub}</span></div>
       <ul>${list.map(lookRow).join("")}</ul>
       <div class="look-sum"><span>${list.length}개 합계</span><b>${won(list.reduce((a, p) => a + p.price, 0))}</b></div>`; };
-  drawLook(0); tabset("data-look", drawLook);
+  drawLook(0); tabset("data-look", drawLook); }
 
   /* 가격대별 추천 */
   const bandGrid = $("#bandGrid"), bandMore = $("#bandMore");
-  const drawBand = i => { const b = BANDS[i];
-    bandGrid.innerHTML = P.filter(p => p.price >= b.min && (!b.max || p.price < b.max)).slice(0, 4).map(gridCard).join("");
+  if (bandGrid) { const drawBand = i => { const b = BANDS[i], list = P.filter(p => p.price >= b.min && (!b.max || p.price < b.max)).slice(0, 4);
+    bandGrid.innerHTML = list.length ? list.map(gridCard).join("") : '<p class="empty-note">이 가격대 상품이 아직 없어요</p>';
     bandMore.href = `shop.html?min=${b.min}${b.max ? `&max=${b.max}` : ""}`; };
-  drawBand(1); tabset("data-band", drawBand);
+  drawBand(1); tabset("data-band", drawBand); }
 
   /* 핫딜 카운트다운: 다음 수요일 오전 11시까지 */
   const end = new Date(); end.setHours(11, 0, 0, 0);
@@ -211,15 +216,15 @@
   const tick = () => { const s = Math.max(0, Math.floor((end - new Date()) / 1000));
     $("#tD").textContent = Math.floor(s / 86400); $("#tH").textContent = two(Math.floor(s % 86400 / 3600));
     $("#tM").textContent = two(Math.floor(s % 3600 / 60)); $("#tS").textContent = two(s % 60); };
-  tick(); setInterval(tick, 1000);
+  if ($("#tD")) { tick(); setInterval(tick, 1000); }
 
   /* 히어로: 스크롤 스냅 + 자동 넘김 + 진행 막대 */
   const hero = $(".hero"), track = $(".hero-track"), count = $(".hero-count"), bars = $$(".hero-bars i");
   let idx = 0, timer;
-  const paint = () => { count.textContent = `${idx + 1} / ${HERO.length}`;
+  const paint = () => { count.textContent = `${idx + 1} / ${slides.length}`;
     bars.forEach((b, n) => { b.classList.toggle("done", n < idx); b.classList.remove("on"); });
     void hero.offsetWidth; bars[idx].classList.add("on"); };     // 리플로 후 다시 붙여 막대 애니메이션을 처음부터
-  const go = i => { const n = (i + HERO.length) % HERO.length; track.scrollTo({ left: n * track.clientWidth, behavior: calm ? "auto" : "smooth" }); };
+  const go = i => { const n = (i + slides.length) % slides.length; track.scrollTo({ left: n * track.clientWidth, behavior: calm ? "auto" : "smooth" }); };
   track.addEventListener("scroll", () => { const n = Math.round(track.scrollLeft / track.clientWidth); if (n !== idx) { idx = n; paint(); } }, { passive: true });
   const stop = () => { clearInterval(timer); hero.classList.add("paused"); };
   const play = () => { clearInterval(timer); hero.classList.remove("paused"); if (!calm) { paint(); timer = setInterval(() => go(idx + 1), 4500); } };
@@ -243,7 +248,7 @@
 
   /* 진입 팝업 (오늘 그만 보기) */
   const today = new Date().toDateString();
-  if (localStorage.getItem("kl_pop_hide") !== today) {
+  if (deals.length && localStorage.getItem("kl_pop_hide") !== today) {
     // 팝업 프레임(2:1)에는 상품 사진을 잘라내지 않고 통째로 넣고, 남는 좌우는 사진 배경색으로 채운다.
     const d = deals[0];
     document.body.insertAdjacentHTML("beforeend", `<div class="sheet" role="dialog" aria-modal="true" aria-label="핫딜 안내">

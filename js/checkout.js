@@ -9,7 +9,7 @@
 
   // 장바구니에서 선택한 상품만 주문한다
   const off = new Set(mem.get("kl_uncheck", []));
-  const items = cart.items().filter(i => !off.has(key(i)));
+  const items = cart.items().filter(i => !off.has(key(i)) && !KL.isSold(byId(i.id), i.size));   // 품절된 옵션은 주문하지 않는다
   if (!items.length) {
     main.innerHTML = `${steps(1)}<div class="ct-empty"><i>${I.bag}</i><b>주문할 상품이 없어요</b><p>장바구니에서 상품을 선택해 주세요.</p>
       <div><a class="btn-dark" href="cart.html">장바구니로 가기</a><a class="btn-line" href="shop.html">상품 보러 가기</a></div></div>`;

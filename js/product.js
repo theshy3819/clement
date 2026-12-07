@@ -19,7 +19,7 @@
     ? (p.sizes && p.sizes.length ? { label: p.sizeLabel || (p.cat === "신발" ? "사이즈 (mm)" : "사이즈"), list: p.sizes } : null)
     : { "신발": { label: "사이즈 (mm)", list: [230, 240, 250, 260, 270, 280] }, "의류": { label: "사이즈", list: ["S", "M", "L", "XL"] } }[p.cat];
   const sizes = OPT ? OPT.list : ["FREE"];
-  const soldOut = real ? new Set((p.soldOut || []).map(String)) : OPT ? new Set([sizes[p.rank % sizes.length]]) : new Set();
+  const soldAll = KL.allSold(p);   // 품절 판단은 app.js 공용 규칙 (KL.isSold)
   const POINTS = real ? (p.points || []) : {
     "가방": [["소재", "쓸수록 부드럽게 길드는 가죽"], ["수납", "내부 포켓과 넉넉한 공간"], ["마감", "손으로 정리한 엣지 코트"]],
     "신발": [["착화감", "쿠션 인솔로 편안한 착화감"], ["아웃솔", "미끄럼을 줄인 러버 아웃솔"], ["소재", "발에 맞게 길드는 어퍼"]],
@@ -63,7 +63,7 @@
     <section class="gal" aria-label="상품 사진" style="background:${p.bg}">
       <div class="gal-track">${SHOTS.map((s, i) => `<div>${shot(s, i ? "" : esc(p.name), i ? 'loading="lazy"' : 'fetchpriority="high"')}</div>`).join("")}</div>
       <div class="gal-count" aria-hidden="true">1 / ${SHOTS.length}</div>
-      <div class="gal-badges">${p.isNew ? '<span class="nw">NEW</span>' : ""}${p.off ? '<span class="hot">HOT DEAL</span>' : ""}${p.rank <= 10 ? `<span>랭킹 ${p.rank}위</span>` : ""}</div>
+      <div class="gal-badges">${KL.allSold(p) ? '<span class="sold">품절</span>' : ""}${p.isNew ? '<span class="nw">NEW</span>' : ""}${p.off ? '<span class="hot">HOT DEAL</span>' : ""}${p.rank <= 10 ? `<span>랭킹 ${p.rank}위</span>` : ""}</div>
     </section>
     <div class="gal-thumbs" role="tablist" aria-label="사진 선택">${SHOTS.map((s, i) => `<button role="tab" aria-selected="${!i}" class="${i ? "" : "on"}" data-shot="${i}" aria-label="${s.label}" style="background:${p.bg}">${shot(s, "")}</button>`).join("")}</div>
 
@@ -86,7 +86,7 @@
     ${sibs.length > 1 ? `<section class="opt"><h3>같은 종류 상품<span>${esc(p.typeKr)} ${sibs.length}개</span></h3>
       <div class="colors">${sibs.map(s => `<a href="product.html?id=${s.id}" class="${s.id === p.id ? "on" : ""}" title="${esc(s.name)}"${s.id === p.id ? ' aria-current="true"' : ""}><div class="thumb"><img src="${s.img}" alt="${esc(s.name)}" loading="lazy"></div></a>`).join("")}</div></section>` : ""}
     <section class="opt"><h3>${OPT ? OPT.label : "옵션"}<span id="sizeLabel">${OPT ? "선택해 주세요" : "FREE"}</span></h3>
-      <div class="sizes" role="radiogroup" aria-label="옵션">${sizes.map(s => `<button role="radio" aria-checked="${!OPT}" class="${OPT ? "" : "on"}" data-size="${s}" ${soldOut.has(s) ? "disabled" : ""}>${s}</button>`).join("")}</div>
+      <div class="sizes" role="radiogroup" aria-label="옵션">${sizes.map(s => `<button role="radio" aria-checked="${!OPT}" class="${OPT ? "" : "on"}" data-size="${esc(s)}" ${KL.isSold(p, s) ? "disabled" : ""}>${esc(s)}</button>`).join("")}</div>
       <div class="qtyrow"><span>수량</span><div class="qty"><button data-q="-1" aria-label="수량 줄이기">−</button><span id="qty" aria-live="polite">1</span><button data-q="1" aria-label="수량 늘리기">+</button></div></div>
       <div class="total"><span>총 상품 금액</span><b id="total">${won(p.price)}</b></div>
     </section>
@@ -144,7 +144,7 @@
   $(".wrap").classList.add("has-buybar");
   document.body.insertAdjacentHTML("beforeend", `<div class="buybar">
     <button class="heart${wish.has(p.id) ? " on" : ""}" data-wish="${p.id}" aria-label="찜하기" aria-pressed="${wish.has(p.id)}">${I.heart}</button>
-    <button class="b cart" id="addCart">장바구니</button><button class="b buy" id="buyNow">바로 구매</button></div>`);
+    ${soldAll ? '<button class="b buy" disabled>품절된 상품입니다</button></div>' : '<button class="b cart" id="addCart">장바구니</button><button class="b buy" id="buyNow">바로 구매</button></div>'}`);
 
   /* ---- 갤러리 ---- */
   const track = $(".gal-track"), thumbs = $$("[data-shot]"), count = $(".gal-count");
@@ -166,8 +166,8 @@
     qty = Math.max(1, Math.min(9, qty + +b.dataset.q)); $("#qty").textContent = qty; $("#total").textContent = won(p.price * qty);
   }));
   const need = () => { if (size) return true; toast("사이즈를 선택해 주세요"); $(".sizes").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); return false; };
-  $("#addCart").addEventListener("click", () => { if (!need()) return; cart.add(p.id, String(size), qty); toast(`장바구니에 ${qty}개 담았어요`); });
-  $("#buyNow").addEventListener("click", () => { if (!need()) return; cart.add(p.id, String(size), qty); location.href = "cart.html"; });
+  $("#addCart")?.addEventListener("click", () => { if (!need() || !cart.add(p.id, String(size), qty)) return; toast(`장바구니에 ${qty}개 담았어요`); });
+  $("#buyNow")?.addEventListener("click", () => { if (!need() || !cart.add(p.id, String(size), qty)) return; location.href = "cart.html"; });
 
   /* ---- 공유 ---- */
   $(".share").addEventListener("click", async () => {

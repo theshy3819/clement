@@ -112,8 +112,8 @@
     const t = e.target;
     const qb = t.closest("[data-quick]");
     if (qb) { e.preventDefault(); const p = byId(qb.dataset.quick);
-      if (sizesOf(p).length === 1) { cart.add(p.id, "FREE"); return toast("장바구니에 담았어요"); }
-      return optSheet(p, { title: "바로 담기", action: "장바구니 담기", from: qb, done: s => { cart.add(p.id, s); toast("장바구니에 담았어요"); } }); }
+      if (sizesOf(p).length === 1) { if (cart.add(p.id, "FREE")) toast("장바구니에 담았어요"); return; }
+      return optSheet(p, { title: "바로 담기", action: "장바구니 담기", from: qb, done: s => { if (cart.add(p.id, s)) toast("장바구니에 담았어요"); } }); }
     const k = t.closest("[data-kw]"); if (k) return commit(k.dataset.kw);
     const d = t.closest("[data-del]"); if (d) { hist.save(hist.all().filter(x => x !== d.dataset.del)); return draw(); }
     if (t.closest("[data-clear]")) { hist.save([]); return draw(); }

@@ -81,9 +81,10 @@
     const step = () => {
       const p = queue.shift();
       if (!p) { draw(); return done && toast(`${done}개 상품을 장바구니에 담았어요`); }
-      if (sizesOf(p).length === 1) { cart.add(p.id, "FREE"); done++; return step(); }
+      if (KL.allSold(p)) { if (products.length === 1) toast("품절된 상품이에요"); return step(); }   // 품절 상품은 건너뛴다
+      if (sizesOf(p).length === 1) { if (cart.add(p.id, "FREE")) done++; return step(); }
       optSheet(p, { title: products.length > 1 ? `사이즈 선택 (${products.length - queue.length}/${products.length})` : "장바구니 담기", action: "담기", from,
-        done: s => { cart.add(p.id, s); done++; step(); }, cancel: step });
+        done: s => { if (cart.add(p.id, s)) done++; step(); }, cancel: step });
     };
     step();
   }
