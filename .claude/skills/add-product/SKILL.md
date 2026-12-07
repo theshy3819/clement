@@ -7,6 +7,8 @@ description: CLEMENT 쇼핑몰에 상품을 등록·수정·삭제하고 사이�
 
 시작 전에 `docs/product-rules.md`를 읽는다. 규칙이 이 절차보다 우선한다.
 
+대표님이 관리자 페이지(`admin.html`)에서도 직접 저장하므로, **시작할 때와 푸시 전에 `git pull --rebase origin master`** 를 한다.
+
 ## 1. 사진 받기
 - 대표님 사진을 `inbox/<짧은 영문 폴더명>/`에 모은다 (예: `inbox/tote-black/`). 이미 폴더를 줬으면 그대로 쓴다.
 - **사진을 한 장씩 직접 열어 본다.** 다른 브랜드 로고·각인·태그·더스트백·박스가 보이면 등록하지 않고, 어느 사진의 무엇인지 대표님께 알린다. 다른 브랜드 공식 사진으로 보이면 직접 찍은 사진인지 묻는다.
@@ -29,12 +31,13 @@ description: CLEMENT 쇼핑몰에 상품을 등록·수정·삭제하고 사이�
 ## 4. 수정 · 품절 · 삭제
 - 가격·정가·품절 사이즈·문구 수정: `js/products.js`에서 해당 상품만 고친다. 정가를 바꾸면 `off`(할인율 %)도 맞춘다. 그 뒤 `check`
 - 상품 전체를 내릴 때: `python tools/shop.py remove <ID>` (사진 폴더도 함께 삭제됨). 삭제 전에 어떤 상품인지 대표님께 확인
+- 잠시 내리기만 할 때는 삭제 대신 `"hidden": true`를 넣는다 (사이트 전체에서 안 보임)
 - 샘플 상품(`real`이 없는 것)은 대표님이 요청할 때만 지운다
 
 ## 5. 사이트에 반영
 1. 대표님께 요약을 보여준다: 상품명, 가격, 카테고리, 사진 장수, 상품 페이지 스크린샷. **확인을 받은 뒤에만** 커밋한다
 2. 커밋에는 `js/products.js`와 `assets/products/<ID>/`만 넣는다 (`inbox/` 제외)
    - 메시지 예: `상품 등록: 레더 토트백 블랙 (c49)`
-3. `git push origin master`
+3. `git pull --rebase origin master` 후 `git push origin master`
 4. 배포 확인: `gh api repos/theshy3819/clement/pages/builds/latest --jq .status` 가 `built`가 될 때까지 기다린 뒤 실제 주소에서 상품 페이지가 열리는지 확인
 5. 대표님께 실제 주소 링크를 전한다: `https://theshy3819.github.io/clement/product.html?id=<ID>`

@@ -17,3 +17,11 @@
 - 등록은 항상 `python tools/shop.py add`로 하고, 커밋 전에 `python tools/shop.py check`가 통과해야 한다.
 - 사이트에 올리기(커밋·푸시) 전에 대표님께 등록 내용을 보여주고 확인을 받는다.
 - `inbox/`(원본 사진)는 커밋하지 않는다.
+
+## 관리자 페이지 (`admin.html`)
+
+대표님이 브라우저에서 직접 상품을 등록·수정·숨김·삭제한다. 저장하면 GitHub 토큰으로 `master`에 바로 커밋된다 (`js/admin.js` 화면, `js/admin-core.js` 저장·규칙 검사).
+
+- 그래서 원격 `master`가 로컬보다 앞서 있을 수 있다. **작업 시작 전과 푸시 전에 `git pull --rebase origin master`**.
+- 규칙 검사는 `tools/shop.py`와 `js/admin-core.js` 두 곳에 있다. 한쪽 규칙을 고치면 다른 쪽도 맞춘다 (금지어는 `tools/banned_words.txt` 하나를 같이 씀).
+- 상품에 `hidden: true`가 있으면 사이트 전체에서 안 보인다 (`js/app.js`가 걸러냄).
