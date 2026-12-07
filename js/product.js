@@ -11,18 +11,23 @@
   const sibs = P.filter(x => x.type === p.type);
   const related = P.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 8);
 
-  /* ---- 카테고리별 내용 (모두 시안용 샘플 문구) ---- */
-  const OPT = { "신발": { label: "사이즈 (mm)", list: [230, 240, 250, 260, 270, 280] }, "의류": { label: "사이즈", list: ["S", "M", "L", "XL"] } }[p.cat];
+  // real: tools/shop.py 로 등록한 실제 상품. 사진·옵션·소재·리뷰를 상품 데이터에서 가져오고 샘플 문구를 쓰지 않는다.
+  const real = !!p.real;
+
+  /* ---- 카테고리별 내용 (샘플 상품용 문구) ---- */
+  const OPT = real
+    ? (p.sizes && p.sizes.length ? { label: p.sizeLabel || (p.cat === "신발" ? "사이즈 (mm)" : "사이즈"), list: p.sizes } : null)
+    : { "신발": { label: "사이즈 (mm)", list: [230, 240, 250, 260, 270, 280] }, "의류": { label: "사이즈", list: ["S", "M", "L", "XL"] } }[p.cat];
   const sizes = OPT ? OPT.list : ["FREE"];
-  const soldOut = OPT ? new Set([sizes[p.rank % sizes.length]]) : new Set();
-  const POINTS = {
+  const soldOut = real ? new Set((p.soldOut || []).map(String)) : OPT ? new Set([sizes[p.rank % sizes.length]]) : new Set();
+  const POINTS = real ? (p.points || []) : {
     "가방": [["소재", "쓸수록 부드럽게 길드는 가죽"], ["수납", "내부 포켓과 넉넉한 공간"], ["마감", "손으로 정리한 엣지 코트"]],
     "신발": [["착화감", "쿠션 인솔로 편안한 착화감"], ["아웃솔", "미끄럼을 줄인 러버 아웃솔"], ["소재", "발에 맞게 길드는 어퍼"]],
     "의류": [["원단", "탄탄하고 부드러운 원단"], ["핏", "어깨선이 편안한 레귤러 핏"], ["관리", "드라이클리닝 권장"]],
     "시계·주얼리": [["소재", "변색에 강한 스틸 · 도금"], ["착용감", "가볍고 매끈한 마감"], ["구성", "전용 케이스 포함"]],
     "액세서리": [["소재", "촉감 좋은 천연 소재"], ["활용", "사계절 두루 쓰는 기본 아이템"], ["구성", "선물 포장 가능"]],
   }[p.cat];
-  const SPEC = {
+  const SPEC = real ? (p.spec || []) : {
     "가방": [["소재", "소가죽 · 면 안감"], ["크기", "가로 28 × 세로 21 × 폭 11 cm"], ["구성", "본품 · 더스트백"]],
     "신발": [["소재", "가죽 어퍼 · 러버 아웃솔"], ["굽 높이", "약 3 cm"], ["구성", "본품 · 슈백"]],
     "의류": [["소재", "울 80% · 나일론 20%"], ["핏", "레귤러"], ["세탁", "드라이클리닝"]],
@@ -42,10 +47,13 @@
   const star = (n, size = 13) => `<span class="stars" aria-label="별점 ${n}점">${[1, 2, 3, 4, 5].map(i => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${i <= Math.round(n) ? "currentColor" : "#ddd"}"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join("")}</span>`;
   const point = Math.round(p.price * 0.01 / 10) * 10;
 
-  // 갤러리: 전체 컷 1장 + 같은 사진을 확대한 디테일 컷 2장
-  const cy = p.fy * 100, dh = p.fh * 22;
-  const SHOTS = [{ label: "전체", css: "" }, { label: "디테일 1", css: `transform:scale(2);transform-origin:40% ${Math.round(cy - dh)}%` }, { label: "디테일 2", css: `transform:scale(2);transform-origin:60% ${Math.round(cy + dh)}%` }];
-  const img = (css, alt, extra = "") => `<img src="${p.img}" alt="${alt}" style="${css}" ${extra}>`;
+  // 갤러리: 실제 상품은 등록한 사진 전부 / 샘플은 전체 컷 1장 + 같은 사진을 확대한 디테일 컷 2장
+  const SHOTS = real && p.imgs && p.imgs.length
+    ? p.imgs.map((src, i) => ({ label: i ? `사진 ${i + 1}` : "전체", css: "", src }))
+    : (() => { const cy = p.fy * 100, dh = p.fh * 22;
+      return [{ label: "전체", css: "" }, { label: "디테일 1", css: `transform:scale(2);transform-origin:40% ${Math.round(cy - dh)}%` }, { label: "디테일 2", css: `transform:scale(2);transform-origin:60% ${Math.round(cy + dh)}%` }]; })();
+  const img = (css, alt, extra = "", src = p.img) => `<img src="${src}" alt="${alt}" style="${css}" ${extra}>`;
+  const shot = (s, alt, extra) => img(s.css, alt, extra, s.src || p.img);
   const mini = x => `<a class="rank-card mini" href="${href(x)}"><div class="thumb">${x.off ? `<span class="flag deal-f">${x.off}%</span>` : ""}<img src="${x.img}" alt="${esc(x.name)}" loading="lazy">${heartHtml(x)}</div>
       <div class="brand">${esc(x.en)}</div><div class="pname">${esc(x.name)}</div>${priceHtml(x)}</a>`;
 
@@ -53,17 +61,17 @@
     <nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a><i>›</i><a href="shop.html?cat=${p.cat}">${p.cat}</a><i>›</i><a href="shop.html?type=${p.type}">${esc(p.typeKr)}</a></nav>
 
     <section class="gal" aria-label="상품 사진" style="background:${p.bg}">
-      <div class="gal-track">${SHOTS.map((s, i) => `<div>${img(s.css, i ? "" : esc(p.name), i ? 'loading="lazy"' : 'fetchpriority="high"')}</div>`).join("")}</div>
+      <div class="gal-track">${SHOTS.map((s, i) => `<div>${shot(s, i ? "" : esc(p.name), i ? 'loading="lazy"' : 'fetchpriority="high"')}</div>`).join("")}</div>
       <div class="gal-count" aria-hidden="true">1 / ${SHOTS.length}</div>
       <div class="gal-badges">${p.isNew ? '<span class="nw">NEW</span>' : ""}${p.off ? '<span class="hot">HOT DEAL</span>' : ""}${p.rank <= 10 ? `<span>랭킹 ${p.rank}위</span>` : ""}</div>
     </section>
-    <div class="gal-thumbs" role="tablist" aria-label="사진 선택">${SHOTS.map((s, i) => `<button role="tab" aria-selected="${!i}" class="${i ? "" : "on"}" data-shot="${i}" aria-label="${s.label}" style="background:${p.bg}">${img(s.css, "")}</button>`).join("")}</div>
+    <div class="gal-thumbs" role="tablist" aria-label="사진 선택">${SHOTS.map((s, i) => `<button role="tab" aria-selected="${!i}" class="${i ? "" : "on"}" data-shot="${i}" aria-label="${s.label}" style="background:${p.bg}">${shot(s, "")}</button>`).join("")}</div>
 
     <section class="pd">
       <div class="pd-top"><div class="brand">CLEMENT · ${esc(p.en)}</div>
         <button class="share" aria-label="공유하기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7h14v-7"/></svg></button></div>
       <h1>${esc(p.name)}</h1>
-      <a class="rating" href="#review">${star(avg)}<b>${avg.toFixed(1)}</b><span>리뷰 ${p.reviews}건 ›</span></a>
+      ${real ? `<a class="rating" href="#review"><span>아직 리뷰가 없어요 ›</span></a>` : `<a class="rating" href="#review">${star(avg)}<b>${avg.toFixed(1)}</b><span>리뷰 ${p.reviews}건 ›</span></a>`}
       ${priceHtml(p)}
       ${p.off ? `<div class="deal-left">핫딜 진행 중 · 남은 수량 ${p.stock}개</div>` : ""}
     </section>
@@ -88,30 +96,33 @@
 
     <section class="dt" id="detail">
       <div class="lead"><div class="eyebrow">${esc(p.en)}</div><h2>${esc(p.desc)}</h2>
-        <p>${esc(p.typeKr)} 본연의 형태에 집중해 장식을 덜어냈습니다. 오래 두고 쓸수록 손에 익는 ${esc(p.color)} 컬러입니다.</p></div>
+        ${real ? (p.detail ? `<p>${esc(p.detail)}</p>` : "") : `<p>${esc(p.typeKr)} 본연의 형태에 집중해 장식을 덜어냈습니다. 오래 두고 쓸수록 손에 익는 ${esc(p.color)} 컬러입니다.</p>`}</div>
       <div class="shot" style="background:${p.bg}">${img("", esc(p.name), 'loading="lazy"')}</div>
-      <div class="points">${POINTS.map(([t, s], i) => `<div><em>0${i + 1}</em><b>${t}</b><span>${s}</span></div>`).join("")}</div>
-      <div class="crops">${SHOTS.slice(1).map(s => `<div style="background:${p.bg}">${img(s.css, "", 'loading="lazy"')}</div>`).join("")}</div>
+      ${POINTS.length ? `<div class="points">${POINTS.map(([t, s], i) => `<div><em>0${i + 1}</em><b>${esc(t)}</b><span>${esc(s)}</span></div>`).join("")}</div>` : ""}
+      ${SHOTS.length > 1 ? `<div class="crops">${SHOTS.slice(1).map(s => `<div style="background:${p.bg}">${shot(s, "", 'loading="lazy"')}</div>`).join("")}</div>` : ""}
       <h3 class="sub">상품 정보</h3>
       <table class="spec"><tr><th>상품명</th><td>${esc(p.name)}</td></tr><tr><th>분류</th><td>${p.cat} · ${esc(p.typeKr)}</td></tr><tr><th>컬러</th><td>${esc(p.color)}</td></tr>
-        ${SPEC.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}<tr><th>제조국</th><td>상품 등록 시 표기</td></tr></table>
-      <p class="note">디자인 시안용 가상 상품입니다. 사진은 AI로 생성했고, 설명·치수·소재·리뷰는 모두 샘플 문구입니다.</p>
+        ${SPEC.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}<tr><th>제조국</th><td>${real ? esc(p.origin) : "상품 등록 시 표기"}</td></tr></table>
+      ${real ? "" : '<p class="note">디자인 시안용 가상 상품입니다. 사진은 AI로 생성했고, 설명·치수·소재·리뷰는 모두 샘플 문구입니다.</p>'}
     </section>
     <div class="band"></div>
 
-    <section class="sec" id="review">
+    <section class="sec" id="review">${real ? `
+      <div class="sec-hd"><div><h2>리뷰 0</h2><p>아직 등록된 리뷰가 없어요</p></div></div>` : `
       <div class="sec-hd"><div><h2>리뷰 ${p.reviews}</h2><p>샘플 리뷰 · 실제 구매 후기가 아닙니다</p></div><a class="more" href="#" data-soon="리뷰 전체보기">전체보기</a></div>
       <div class="rv-sum"><div class="rv-avg"><b>${avg.toFixed(1)}</b>${star(avg, 14)}</div>
         <ul class="rv-bars">${dist.map((n, i) => `<li><span>${5 - i}점</span><i><u style="width:${Math.round(n / p.reviews * 100)}%"></u></i><span>${n}</span></li>`).join("")}</ul></div>
       <ul class="rv">${REVIEWS.map((t, i) => `<li><div class="rv-hd">${star(5 - (i === 2 ? 1 : 0))}<b>${["김**", "이**", "박**"][i]}</b><time>2026.11.${28 - i * 6}</time></div>
-        <div class="rv-opt">옵션 · ${OPT ? sizes[(i + 2) % sizes.length] : "FREE"} / ${esc(p.color)}</div><p>${t}</p></li>`).join("")}</ul>
+        <div class="rv-opt">옵션 · ${OPT ? sizes[(i + 2) % sizes.length] : "FREE"} / ${esc(p.color)}</div><p>${t}</p></li>`).join("")}</ul>`}
       <a class="btn-line" href="#" data-soon="리뷰 작성">리뷰 작성하기</a>
     </section>
     <div class="band"></div>
 
     <section class="sec" id="size">
-      <div class="sec-hd"><div><h2>사이즈 가이드</h2><p>참고용 샘플 수치</p></div></div>
-      <div class="acc"><div class="body" style="padding:0">${p.cat === "신발"
+      <div class="sec-hd"><div><h2>사이즈 가이드</h2>${real ? "" : "<p>참고용 샘플 수치</p>"}</div></div>
+      <div class="acc"><div class="body" style="padding:0">${real
+        ? `<p>${esc(p.sizeNote || (OPT ? "정확한 치수는 위 상품 정보 표를 참고해 주세요. 사이즈 문의는 1:1 문의로 남겨 주세요." : "단일 사이즈 상품입니다. 치수는 위 상품 정보 표를 참고해 주세요."))}</p>`
+        : p.cat === "신발"
         ? `<table><tr><th>mm</th>${sizes.map(s => `<td>${s}</td>`).join("")}</tr><tr><th>EU</th>${sizes.map(s => `<td>${35 + (s - 220) / 10 * 1.5}</td>`).join("")}</tr></table><p style="margin-top:10px">발볼이 넓은 편이면 한 사이즈 업을 권장합니다.</p>`
         : p.cat === "의류"
           ? `<table><tr><th>사이즈</th><td>S</td><td>M</td><td>L</td><td>XL</td></tr><tr><th>가슴단면 cm</th><td>52</td><td>55</td><td>58</td><td>61</td></tr><tr><th>총장 cm</th><td>66</td><td>68</td><td>70</td><td>72</td></tr></table><p style="margin-top:10px">측정 방법에 따라 1~2cm 오차가 있을 수 있습니다.</p>`

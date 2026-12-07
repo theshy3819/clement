@@ -1,0 +1,4 @@
+# 상품 원본 사진 (등록하면 assets/products/ 로 변환되어 들어감)
+inbox/
+*.tmp
+.claude/settings.local.json

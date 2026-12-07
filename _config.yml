@@ -1,0 +1,6 @@
+# GitHub Pages 설정: 내부용 문서·도구는 사이트에 올리지 않는다
+exclude:
+  - CLAUDE.md
+  - docs/
+  - tools/
+  - inbox/

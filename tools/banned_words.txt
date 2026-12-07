@@ -1,0 +1,188 @@
+# 상품명·설명·상품정보에 쓸 수 없는 표현 (tools/shop.py 가 검사)
+# 한 줄에 하나. # 뒤는 메모. 한글은 띄어쓰기를 무시하고, 영어는 대소문자·단어 경계를 보고 찾는다.
+# 오탐(정상 표현이 걸림)이 생기면 그 줄을 지우거나 더 구체적인 표현으로 바꾼다.
+
+# ---- 복제품을 뜻하는 표현
+레플리카
+레플
+미러급
+미러퀄
+이미테이션
+짝퉁
+가품
+정품급
+정품과동일
+정품동일
+정품퀄리티
+정품st
+명품st
+명품스타일
+A급
+S급
+SA급
+1:1
+st
+replica
+rep
+mirror grade
+super copy
+supercopy
+fake
+knockoff
+aaa
+
+# ---- 해외 브랜드 (한글)
+샤넬
+에르메스
+루이비통
+구찌
+프라다
+디올
+셀린느
+셀린
+생로랑
+입생로랑
+보테가
+발렌시아가
+펜디
+로에베
+미우미우
+버버리
+고야드
+델보
+롤렉스
+오메가
+까르띠에
+반클리프
+불가리
+티파니
+몽클레어
+마르지엘라
+톰브라운
+크롬하츠
+알렉산더맥퀸
+맥퀸
+지방시
+발렌티노
+베르사체
+돌체앤가바나
+페라가모
+로저비비에
+지미추
+루부탱
+나이키
+아디다스
+뉴발란스
+스톤아일랜드
+막스마라
+아크네
+르메르
+로로피아나
+몽블랑
+태그호이어
+위블로
+튜더
+파텍필립
+오데마피게
+브라이틀링
+꼼데가르송
+메종키츠네
+모스키노
+
+# ---- 해외 브랜드 (영문)
+chanel
+hermes
+hermès
+louis vuitton
+vuitton
+lv
+gucci
+prada
+dior
+celine
+céline
+saint laurent
+ysl
+bottega
+balenciaga
+fendi
+loewe
+miu miu
+burberry
+goyard
+delvaux
+rolex
+omega
+cartier
+van cleef
+bulgari
+bvlgari
+tiffany
+moncler
+margiela
+thom browne
+chrome hearts
+mcqueen
+givenchy
+valentino
+versace
+dolce
+ferragamo
+roger vivier
+jimmy choo
+louboutin
+nike
+adidas
+new balance
+stone island
+max mara
+acne studios
+lemaire
+loro piana
+montblanc
+tag heuer
+hublot
+tudor
+patek
+audemars
+breitling
+iwc
+comme des garcons
+kitsune
+moschino
+
+# ---- 유명 모델명
+버킨
+켈리백
+콘스탄스
+피코탄
+에블린
+가든파티
+스피디
+네버풀
+레이디디올
+북토트
+퍼즐백
+카세트백
+마몽
+재키백
+클래식플랩
+보이백
+서브마리너
+데이저스트
+데이토나
+산토스
+알함브라
+저스트앵끌루
+러브팔찌
+birkin
+kelly bag
+speedy
+neverfull
+lady dior
+book tote
+submariner
+datejust
+daytona
+alhambra
+juste un clou
