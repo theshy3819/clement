@@ -8,6 +8,17 @@
 - 로컬 미리보기: `.claude/launch.json`의 `kleman` (python http.server 5173)
 - CSS·JS를 고치면 모든 HTML의 `?v=N`을 함께 올린다. 상품만 추가할 때는 올리지 않는다
 
+## 작업 흐름 — 반드시 지킬 것
+
+이 저장소는 여러 곳에서 고친다: 개발자 PC, 대표님 PC(clone), 관리자 페이지(브라우저에서 바로 커밋). 서로 덮어쓰지 않도록:
+
+1. **작업 시작 전**: `git status`로 로컬 변경을 확인하고 `git pull --rebase origin master`. 커밋 안 한 변경이 있으면 무엇인지 먼저 알리고, 버리거나 덮어쓰지 않는다.
+2. **푸시 전**: 다시 `git pull --rebase origin master` → `python tools/shop.py check` 통과 확인 → 푸시.
+3. 충돌이 나면 멈추고 무엇이 겹쳤는지 설명한 뒤 어떻게 할지 묻는다. 특히 `js/products.js` 충돌은 관리자 페이지에서 저장한 내용을 지우지 않게 양쪽을 모두 살린다.
+4. `--force` 푸시, `reset --hard`, 남의 커밋 되돌리기는 하지 않는다.
+5. 커밋 메시지는 **한국어**로, 대표님이 읽고 무엇이 바뀌었는지 알 수 있게 쓴다 (예: `상품 상세 페이지 사진 확대 기능 추가`).
+6. 푸시하고 나면 무엇이 바뀌었는지 한두 줄로 알려주고, 사이트 반영은 1~2분 뒤라고 안내한다.
+
 ## 상품 등록 — 반드시 지킬 것
 
 상품 등록·수정·삭제는 `add-product` 스킬 절차와 `docs/product-rules.md`를 따른다. 요약:
@@ -22,6 +33,6 @@
 
 대표님이 브라우저에서 직접 상품을 등록·수정·숨김·삭제한다. 저장하면 GitHub 토큰으로 `master`에 바로 커밋된다 (`js/admin.js` 화면, `js/admin-core.js` 저장·규칙 검사).
 
-- 그래서 원격 `master`가 로컬보다 앞서 있을 수 있다. **작업 시작 전과 푸시 전에 `git pull --rebase origin master`**.
+- 그래서 원격 `master`가 로컬보다 앞서 있을 수 있다. 아래 작업 흐름대로 항상 먼저 받는다.
 - 규칙 검사는 `tools/shop.py`와 `js/admin-core.js` 두 곳에 있다. 한쪽 규칙을 고치면 다른 쪽도 맞춘다 (금지어는 `tools/banned_words.txt` 하나를 같이 씀).
 - 상품에 `hidden: true`가 있으면 사이트 전체에서 안 보인다 (`js/app.js`가 걸러냄).
