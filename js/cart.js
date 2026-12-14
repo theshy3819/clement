@@ -32,7 +32,7 @@
     if (!items.length) {
       main.innerHTML = `${steps(0)}<div class="ct-empty"><i>${I.bag}</i><b>장바구니가 비어 있어요</b><p>마음에 드는 상품을 담아 보세요.</p>
         <div><a class="btn-dark" href="shop.html">상품 보러 가기</a><a class="btn-line" href="shop.html?deal=1">핫딜 보기</a></div></div>
-        ${row("찜한 상품", "하트를 누른 상품", wished, true)}${row("지금 인기 있는 상품", "랭킹 상위 상품", reco, true)}`;
+        ${row("찜한 상품", "하트를 누른 상품", wished, true)}${row("추천 상품", "CLEMENT가 고른 상품", reco, true)}`;
       KL.arrows && KL.arrows();
       return;
     }

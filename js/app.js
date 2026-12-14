@@ -94,7 +94,7 @@
     ["SHOP", "shop.html", page === "shop" && !q.get("cat") && !q.get("sort") && !q.get("deal")],
     ["핫딜", "shop.html?deal=1", page === "shop" && q.get("deal"), "hot"],
     ["리뷰", "index.html#review"],
-    ["랭킹", "shop.html?sort=rank", page === "shop" && q.get("sort") === "rank", "dot"],
+    ["추천", "shop.html?sort=rank", page === "shop" && q.get("sort") === "rank", "dot"],
     ...CATS.map(c => [c, `shop.html?cat=${c}`, q.get("cat") === c]),
     ["신상품", "shop.html?sort=new", q.get("sort") === "new"],
   ];
@@ -145,7 +145,7 @@
         <header><strong>${WORD}</strong><button class="icon-btn" data-close aria-label="메뉴 닫기">${I.close}</button></header>
         <h6>CATEGORY</h6><ul>${CATS.map(c => `<li><a href="shop.html?cat=${c}"${q.get("cat") === c ? ' aria-current="page"' : ""}>${c}<span>${P.filter(p => p.cat === c).length}</span></a></li>`).join("")}</ul>
         <h6>TYPE</h6><ul>${[...new Map(P.map(p => [p.type, p])).values()].map(p => `<li><a href="shop.html?type=${p.type}">${p.typeKr}<span>${p.cat}</span></a></li>`).join("")}</ul>
-        <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">랭킹</a></li><li><a href="wish.html">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
+        <h6>MORE</h6><ul><li><a href="shop.html?deal=1">핫딜</a></li><li><a href="shop.html?sort=rank">추천 상품</a></li><li><a href="wish.html">찜한 상품</a></li><li><a href="cart.html">장바구니</a></li></ul>
         <h6>ACCOUNT</h6><ul data-account></ul>
       </aside>`);
 
@@ -167,9 +167,9 @@
           <a class="btn-dark" data-rail-cta href="signup.html">가입하고 혜택 받기 →</a></div>
       </div>
       <div class="rail rail-r">
-        ${rec ? `<div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "지금 인기"}</h4>
+        ${rec ? `<div class="card"><h4><i></i>${recent.all().length ? "최근 본 상품" : "추천 상품"}</h4>
           <a href="${href(rec)}"><div class="thumb wide"><img src="${rec.img}" alt="${esc(rec.name)}"></div><div class="t">${esc(rec.name)}</div><div class="s">${won(rec.price)}</div></a>
-          <a class="all" href="shop.html?sort=rank">랭킹 전체보기 →</a></div>` : ""}
+          <a class="all" href="shop.html?sort=rank">추천 상품 전체보기 →</a></div>` : ""}
         ${fresh ? `<div class="card fresh"><h4>새로 들어온 상품${news.length > 1 ? `<span class="dots" aria-hidden="true">${news.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}</h4>
           <a href="${href(fresh)}" data-fresh><div class="thumb"><img src="${fresh.img}" alt="${esc(fresh.name)}"></div><div class="t">${esc(fresh.name)}</div><div class="s">${fresh.cat} · ${fresh.typeKr}</div></a></div>` : ""}
         <a class="btn-talk" href="#" data-soon="카카오톡 문의"><i>K</i>카카오톡 문의</a>

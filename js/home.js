@@ -1,4 +1,4 @@
-/* 홈: 히어로 · 퀵메뉴 · 쿠폰 · 리뷰 · 랭킹 · 카테고리 · 스타일 픽 · 룩 · 핫딜 · 신상품 · 가격대 · 배너 · 가이드 */
+/* 홈: 히어로 · 퀵메뉴 · 쿠폰 · 리뷰 · 추천 · 카테고리 · 스타일 픽 · 룩 · 핫딜 · 신상품 · 가격대 · 배너 · 가이드 */
 (() => {
   const { P, $, $$, won, esc, byId, I, priceHtml, heartHtml, href, gridCard } = KL;
   const main = $("main");
@@ -11,11 +11,11 @@
   const HERO = [
     { img: M("hero-01"), eye: "NEW SEASON", h: "가방과 로퍼, 이 계절의 기본", p: "레더 백 · 로퍼 컬렉션 모아보기", to: "shop.html?cat=가방" },
     { img: M("hero-02"), eye: "OUTER", h: "코트 한 벌로 끝내는 겨울", p: "울 코트 · 다운 재킷 · 부츠", to: "shop.html?cat=의류" },
-    { id: "c06", eye: "HOT DEAL", h: "이번 주 핫딜 최대 35%", p: "수량 한정 · 품절 시 종료", to: "shop.html?deal=1" },
+    { id: "c06", eye: "HOT DEAL", h: "핫딜 최대 35%", p: "수량 한정 · 품절 시 종료", to: "shop.html?deal=1" },
     { img: M("hero-03"), eye: "WATCH & JEWELRY", h: "작은 것으로 완성하는 룩", p: "시계 · 뱅글 · 선글라스", to: "shop.html?cat=시계·주얼리" },
   ];
   const QUICK = [
-    ["SHOP", "shop.html", I.grid], ["핫딜", "shop.html?deal=1", I.fire, "HOT"], ["랭킹", "shop.html?sort=rank", I.trophy], ["신상품", "shop.html?sort=new", I.spark], ["특가", "shop.html?sort=low", I.tag],
+    ["SHOP", "shop.html", I.grid], ["핫딜", "shop.html?deal=1", I.fire, "HOT"], ["추천", "shop.html?sort=rank", I.heart], ["신상품", "shop.html?sort=new", I.spark], ["특가", "shop.html?sort=low", I.tag],
     ...KL.CATS.map(c => [c.replace("시계·", ""), `shop.html?cat=${c}`, first(p => p.cat === c) || I.tag]),
   ];
   const PICKS = [
@@ -54,21 +54,23 @@
   const reviews = REVIEWS.filter(([id]) => byId(id));
   const types = [...new Map(P.map(p => [p.type, p])).values()];
   const deals = P.filter(p => p.off).sort((a, b) => b.off - a.off);
+  // 행사 종료일: "YYYY-MM-DD" → 그날 밤 23:59:59 (한국 시간). 지난 날짜는 없는 것으로 본다
+  const endOf = p => { if (!p.dealEnd) return null; const d = new Date(`${p.dealEnd}T23:59:59+09:00`); return d > new Date() ? d : null; };
+  const md = s => { const [, m, d] = s.split("-").map(Number); return `${m}/${d}`; };
+  const dealEnd = deals.map(endOf).filter(Boolean).sort((a, b) => a - b)[0] || null;
   const news = P.filter(p => p.isNew);
   const cats = KL.CATS.map(c => ({ c, list: P.filter(p => p.cat === c) }));
 
   /* ---------- 조각 ---------- */
   const star = n => `<span class="stars" aria-label="별점 ${n}점">${[1, 2, 3, 4, 5].map(i => `<svg width="12" height="12" viewBox="0 0 24 24" fill="${i <= n ? "currentColor" : "#ddd"}"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join("")}</span>`;
   const rankCard = (p, i) => `<a class="rank-card" href="${href(p)}">
-      <div class="thumb">${i < 3 ? `<span class="rank-no r${i + 1}">${i + 1}</span>` : ""}<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${heartHtml(p)}</div>
-      <div class="rank-row"><b>${i + 1}</b>${p.delta > 0 ? `<span class="up">▲${p.delta}</span>` : p.delta < 0 ? `<span class="down">▼${-p.delta}</span>` : '<span class="nw">NEW</span>'}</div>
+      <div class="thumb">${p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${heartHtml(p)}</div>
       <div class="brand">CLEMENT</div><div class="pname">${esc(p.name)}</div>${priceHtml(p)}
       ${p.real ? "" : `<div class="meta">리뷰 ${p.reviews}건</div>`}</a>`;
   const tile = ({ c, list }, cls = "") => `<a class="tile ${cls}" href="shop.html?cat=${c}" style="background:${list.length ? list[0].bg : "var(--tile)"}">
       ${list.length ? `<img src="${list[0].img}" alt="" loading="lazy">` : ""}<span class="tx"><b>${c}</b><small>${list.length ? `${list.length}개 상품 →` : "준비 중"}</small></span></a>`;
   const lookRow = p => `<li><a href="${href(p)}"><span class="thumb"><img src="${p.img}" alt="" loading="lazy"></span>
       <span class="tx"><span class="brand">${esc(p.en)}</span><span class="pname">${esc(p.name)}</span>${priceHtml(p)}</span></a>${heartHtml(p)}</li>`;
-  const hh = String(new Date().getHours()).padStart(2, "0");
 
   main.innerHTML = `
     <h1 class="sr">CLEMENT 클레망 — 셀렉트샵</h1>
@@ -98,8 +100,8 @@
     <div class="band"></div>` : ""}
 
     ${P.length ? `<section class="sec" id="ranking" data-reveal>
-      <div class="sec-hd"><div><h2>실시간 전체 랭킹 TOP 10 🏆</h2><p><i class="live"></i>매시간 갱신 · ${hh}:00 기준</p></div><a class="more" href="shop.html?sort=rank">더 보기</a></div>
-      <div class="chips" role="tablist" aria-label="랭킹 분류">${["전체", "가방", "신발", "의류"].map((c, i) => `<button class="chip${i ? "" : " on"}" role="tab" aria-selected="${!i}" data-rank="${c}">${c} 랭킹</button>`).join("")}</div>
+      <div class="sec-hd"><div><h2>추천 상품</h2><p>CLEMENT가 고른 상품</p></div><a class="more" href="shop.html?sort=rank">더 보기</a></div>
+      <div class="chips" role="tablist" aria-label="추천 상품 분류">${["전체", "가방", "신발", "의류"].map((c, i) => `<button class="chip${i ? "" : " on"}" role="tab" aria-selected="${!i}" data-rank="${c}">${c}</button>`).join("")}</div>
       <div class="hscroll" id="rankList"></div>
     </section>
     <div class="band"></div>` : ""}
@@ -130,12 +132,12 @@
     <div class="band"></div>` : ""}
 
     ${deals.length ? `<section class="sec deal-sec" data-reveal>
-      <div class="sec-hd"><div><h2>이번 주 핫딜</h2><p>수량 한정 · 품절 시 종료</p></div><a class="more" href="shop.html?deal=1">전체보기 ›</a></div>
-      <div class="timer" role="timer" aria-label="핫딜 종료까지 남은 시간"><span>종료까지</span><b id="tD">0</b>일<b id="tH">00</b>:<b id="tM">00</b>:<b id="tS">00</b></div>
+      <div class="sec-hd"><div><h2>핫딜</h2><p>수량 한정 · 품절 시 종료</p></div><a class="more" href="shop.html?deal=1">전체보기 ›</a></div>
+      ${dealEnd ? `<div class="timer" role="timer" aria-label="가장 먼저 끝나는 핫딜 종료까지 남은 시간"><span>${deals.length > 1 ? "가장 빠른 종료까지" : "종료까지"}</span><b id="tD">0</b>일<b id="tH">00</b>:<b id="tM">00</b>:<b id="tS">00</b></div>` : ""}
       <div class="hscroll">${deals.map(p => `<a class="deal" href="${href(p)}">
         <div class="thumb"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400"><span class="badge">${p.off}%</span></div>
         <div class="brand">CLEMENT</div><div class="pname">${esc(p.name)}</div>
-        <div><s>${won(p.orig)}</s><span class="now">${won(p.price)}</span></div>
+        <div><s>${won(p.orig)}</s><span class="now">${won(p.price)}</span></div>${endOf(p) ? `<div class="until">${md(p.dealEnd)}까지</div>` : ""}
         <div class="stock"><i><u style="width:${100 - p.stock * 16}%"></u></i><span>남은 ${p.stock}개</span></div></a>`).join("")}</div>
     </section>
     <div class="band"></div>` : ""}
@@ -188,7 +190,7 @@
     draw(b.getAttribute(attr));
   }));
 
-  /* 랭킹 */
+  /* 추천 상품 */
   const rankList = $("#rankList");
   if (rankList) { const drawRank = c => { rankList.innerHTML = P.filter(p => c === "전체" || p.cat === c).slice(0, 10).map(rankCard).join(""); rankList.scrollLeft = 0; };
   drawRank("전체"); tabset("data-rank", drawRank); }
@@ -208,12 +210,10 @@
     bandMore.href = `shop.html?min=${b.min}${b.max ? `&max=${b.max}` : ""}`; };
   drawBand(1); tabset("data-band", drawBand); }
 
-  /* 핫딜 카운트다운: 다음 수요일 오전 11시까지 */
-  const end = new Date(); end.setHours(11, 0, 0, 0);
-  end.setDate(end.getDate() + ((3 - end.getDay() + 7) % 7));
-  if (end <= new Date()) end.setDate(end.getDate() + 7);
+  /* 핫딜 카운트다운: 관리자에서 행사 종료일(dealEnd)을 넣은 상품이 있을 때만, 가장 먼저 끝나는 날 밤 12시까지 */
   const two = n => String(n).padStart(2, "0");
-  const tick = () => { const s = Math.max(0, Math.floor((end - new Date()) / 1000));
+  const tick = () => { const s = Math.max(0, Math.floor((dealEnd - new Date()) / 1000));
+    if (!s) { $(".timer")?.remove(); return; }
     $("#tD").textContent = Math.floor(s / 86400); $("#tH").textContent = two(Math.floor(s % 86400 / 3600));
     $("#tM").textContent = two(Math.floor(s % 3600 / 60)); $("#tS").textContent = two(s % 60); };
   if ($("#tD")) { tick(); setInterval(tick, 1000); }
@@ -254,7 +254,7 @@
     document.body.insertAdjacentHTML("beforeend", `<div class="sheet" role="dialog" aria-modal="true" aria-label="핫딜 안내">
       <a href="shop.html?deal=1">
         <div class="vis" style="background:${d.bg}"><img src="${d.img}" alt="${esc(d.name)}" style="object-fit:contain"><span class="pct">${d.off}%</span></div>
-        <div class="cap"><span class="pill">탭해서 핫딜 보기 →</span><h3>이번 주 핫딜 오픈</h3><p>최대 ${d.off}% · 수량 한정으로 진행됩니다</p></div></a>
+        <div class="cap"><span class="pill">탭해서 핫딜 보기 →</span><h3>핫딜 진행 중</h3><p>최대 ${d.off}% 할인${endOf(d) ? ` · ${md(d.dealEnd)}까지` : " · 수량 한정"}</p></div></a>
       <div class="acts"><button data-pop="today">오늘 그만 보기</button><button class="pri" data-pop="close">닫기</button></div></div>`);
     const sheet = $(".sheet"), dim = $(".dim");
     const close = () => { sheet.classList.remove("show"); if (!$(".drawer.show")) dim.classList.remove("show"); };

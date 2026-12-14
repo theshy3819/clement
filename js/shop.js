@@ -5,7 +5,7 @@
   const PAGE = 12;
 
   /* ---------- 기준 데이터 ---------- */
-  const SORTS = { rank: "랭킹순", new: "신상품순", low: "낮은 가격순", high: "높은 가격순", off: "할인율순", review: "리뷰 많은순" };
+  const SORTS = { rank: "추천순", new: "신상품순", low: "낮은 가격순", high: "높은 가격순", off: "할인율순", review: "리뷰 많은순" };
   const BANDS = [
     { label: "10만원 이하", min: 0, max: 100000 }, { label: "10~30만원", min: 100000, max: 300000 },
     { label: "30~50만원", min: 300000, max: 500000 }, { label: "50만원 이상", min: 500000, max: 0 },
@@ -75,7 +75,7 @@
 
   /* ---------- 카드 ---------- */
   const card = (p, i) => `<a class="card" href="${href(p)}">
-      <div class="thumb">${state.sort === "rank" && i < 3 ? `<span class="rank-no r${i + 1}">${i + 1}</span>` : p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}
+      <div class="thumb">${p.off ? `<span class="flag deal-f">${p.off}%</span>` : p.isNew ? '<span class="flag">NEW</span>' : ""}
         <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">
         <button class="qadd" data-quick="${p.id}" aria-label="${esc(p.name)} 바로 담기">${I.bag}</button>${heartHtml(p)}</div>
       <div class="info"><div class="brand">${esc(p.en)}</div><div class="pname">${esc(p.name)}</div>${priceHtml(p)}
@@ -93,9 +93,9 @@
     // 헤더
     const info = state.wish ? ["WISHLIST", "찜한 상품", "하트를 누른 상품을 모아봤어요"]
       : state.q ? ["SEARCH", `'${state.q}'`, "검색 결과"]
-      : state.deal ? ["HOT DEAL", "이번 주 핫딜", "수량 한정 · 품절 시 종료"]
+      : state.deal ? ["HOT DEAL", "핫딜", "수량 한정 · 품절 시 종료"]
       : state.type ? [state.type.toUpperCase(), (P.find(p => p.type === state.type) || {}).typeKr || state.type, `${state.cat} 카테고리`]
-      : state.cat === "전체" && mode === "rank" ? ["RANKING", "실시간 랭킹", "지금 가장 많이 찾는 상품"]
+      : state.cat === "전체" && mode === "rank" ? ["RECOMMENDED", "추천 상품", "CLEMENT가 고른 순서"]
       : state.cat === "전체" && mode === "new" ? ["NEW ARRIVALS", "신상품", "새로 들어온 상품"]
       : INFO[state.cat];
     const lead = list[0];

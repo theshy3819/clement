@@ -7,13 +7,16 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const won = n => Number(n).toLocaleString("ko-KR") + "원";
+  // 행사 종료일 "YYYY-MM-DD" (그날 밤 12시, 한국 시간에 끝남)
+  const ended = d => new Date(`${d}T23:59:59+09:00`) <= new Date();
+  const md = d => d.split("-").slice(1).map(Number).join("/");
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const clone = o => JSON.parse(JSON.stringify(o));
   const app = $("#app");
 
   const TOKEN_KEY = "kl_admin_token";
   const MAX_PHOTOS = 8, MAX_SIDE = 1200, MIN_SIDE = 600, QUALITIES = [0.82, 0.72, 0.6, 0.5];
-  const OPTIONAL = ["detail", "points", "sizes", "sizeLabel", "soldOut", "sizeNote"];
+  const OPTIONAL = ["dealEnd", "detail", "points", "sizes", "sizeLabel", "soldOut", "sizeNote"];
 
   /* ---------------------------------------------------------------- 저장소 */
   const TARGET = (() => {
@@ -229,6 +232,7 @@
       p.real ? `<span class="chip real">실제</span>` : `<span class="chip">샘플</span>`,
       p.hidden ? `<span class="chip hid">숨김</span>` : "",
       p.orig ? `<span class="chip off">할인 ${p.off}%</span>` : "",
+      p.orig && p.dealEnd ? (ended(p.dealEnd) ? `<span class="chip sold" title="할인가는 그대로예요. 할인을 끝내려면 수정에서 정가를 지우세요">행사 종료일 지남</span>` : `<span class="chip off">${md(p.dealEnd)}까지</span>`) : "",
       sold === "all" ? `<span class="chip sold">품절</span>` : sold === "some" ? `<span class="chip sold">일부 품절</span>` : "",
       p.isNew ? `<span class="chip new">NEW</span>` : "",
     ].join("");
@@ -486,6 +490,10 @@
             <label class="field"><span>정가 (할인할 때만)</span><input type="text" inputmode="numeric" name="orig" value="${esc(s.orig ?? "")}" placeholder="비워 두면 할인 없음"></label>
             <label class="field"><span>남은 수량</span><input type="text" inputmode="numeric" name="stock" value="${esc(s.stock ?? "")}" placeholder="할인 상품은 필수"></label>
           </div>
+          <div class="row3">
+            <label class="field"><span>행사 종료일 (할인할 때만 · 선택)</span><input type="date" name="dealEnd" value="${esc(s.dealEnd || "")}">
+              <small>넣으면 홈 핫딜에 종료까지 남은 시간이 표시돼요. 비워 두면 표시 안 함</small></label>
+          </div>
           <small id="priceNote" style="color:var(--sub);font-size:12px"></small>
         </section>
 
@@ -667,7 +675,7 @@
       name: f.name.value.trim(), en: f.en.value.trim().toUpperCase(), cat: f.cat.value,
       typeKr, type: kt ? kt.type : f.type.value.trim(), typeCat: kt ? kt.cat : null, newType: !kt,
       color: f.color.value.trim(), hex: f.hex.value.toLowerCase(),
-      price: num(f.price.value), orig: num(f.orig.value), stock: num(f.stock.value),
+      price: num(f.price.value), orig: num(f.orig.value), stock: num(f.stock.value), dealEnd: num(f.orig.value) != null ? f.dealEnd.value : "",
       desc: f.desc.value.trim(), detail: f.detail.value.trim(), points: pairs("points"), spec: pairs("spec"), origin: f.origin.value.trim(),
       sizes, soldOut: sizes.length ? sizes.filter(s => ed.soldOut.includes(String(s))) : (ed.soldOut.includes("FREE") ? ["FREE"] : []),
       sizeLabel: f.sizeLabel.value.trim(), sizeNote: f.sizeNote.value.trim(),
@@ -762,6 +770,7 @@
     $("#hexNote").textContent = !F.color ? "" : kc ? "기존 컬러 색상을 썼어요" : ed.hexTouched ? "새 컬러" : "처음 쓰는 컬러예요 — 색을 골라 주세요";
     $("#priceNote").textContent = Number.isInteger(F.price) && Number.isInteger(F.orig) && F.orig > F.price
       ? `할인율 ${C.offOf(F.price, F.orig)}% — 핫딜에 표시돼요` : F.orig != null && Number.isInteger(F.price) && F.orig <= F.price ? "정가는 판매가보다 커야 해요" : "";
+    if (F.dealEnd && ended(F.dealEnd)) $("#priceNote").textContent += (F.orig != null ? " · " : "") + "행사 종료일이 이미 지났어요 — 카운트다운이 표시되지 않아요";
     validate();
   }
 

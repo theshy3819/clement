@@ -174,6 +174,7 @@ ul, ol { list-style: none; }
 /* 핫딜 타이머 */
 .timer { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; padding: 8px 12px; border-radius: 10px; background: #111; color: #fff; font-size: 12px; }
 .timer span { margin-right: 6px; color: rgba(255,255,255,.7); }
+.deal .until { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--hot); }
 .timer b { min-width: 26px; padding: 2px 5px; border-radius: 5px; background: rgba(255,255,255,.16); text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 
 .grid.flush { padding: 0; gap: 24px 10px; }
@@ -443,8 +444,8 @@ html.no-anim *, html.no-anim *::before { transition: none !important; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 10px; padding: 0 16px 40px; }
 .grid .pname { margin: 2px 0 4px; }
 .grid .thumb { margin-bottom: 10px; }
-.grid .flag { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 7px; border-radius: 4px; background: #111; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
-.grid .flag.deal-f { background: var(--hot); }
+.grid .flag, .rank-card .flag { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 7px; border-radius: 4px; background: #111; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.grid .flag.deal-f, .rank-card .flag.deal-f { background: var(--hot); }
 .sw { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); vertical-align: -1px; }
 .empty { grid-column: 1 / -1; padding: 80px 0; text-align: center; color: var(--sub); }
 .empty b { display: block; margin-bottom: 6px; font-size: 15px; color: #333; }

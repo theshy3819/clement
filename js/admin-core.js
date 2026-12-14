@@ -61,6 +61,7 @@
   /* ---------------------------------------------------------------- 검사 */
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const isInt = v => Number.isInteger(v) && typeof v === "number";
+  const validDate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
   const offOf = (price, orig) => (isInt(orig) && isInt(price) && orig > 0 ? Math.round((orig - price) / orig * 100) : 0);
 
   // ctx: { terms, cats, typeMap, paths(Set) | null }
@@ -76,6 +77,10 @@
       if (!isInt(p.orig) || !isInt(p.price) || p.orig <= p.price) e.push(`${id}: 정가(orig)는 판매가보다 큰 정수여야 합니다`);
       else if (p.off !== offOf(p.price, p.orig)) e.push(`${id}: 할인율(off)이 정가·판매가와 맞지 않습니다`);
     } else if (p.off) e.push(`${id}: 정가(orig) 없이 할인율(off)이 있습니다`);
+    if (p.dealEnd != null) {   // 행사 종료일: 홈 핫딜 카운트다운은 이 날짜가 있을 때만 나온다
+      if (p.orig == null) e.push(`${id}: 행사 종료일(dealEnd)은 할인 상품(orig 있음)에만 넣을 수 있습니다`);
+      if (!validDate(p.dealEnd)) e.push(`${id}: 행사 종료일(dealEnd) '${p.dealEnd}' 형식이 틀렸습니다 (예: 2026-12-31)`);
+    }
     const t = ctx.typeMap[p.type];
     if (t && (t[0] !== p.cat || t[1] !== p.typeKr)) e.push(`${id}: 종류 '${p.type}' 는 이미 '${t[0]} · ${t[1]}' 로 쓰이고 있습니다`);
     if (ctx.paths && p.img && !ctx.paths.has(p.img)) e.push(`${id}: 대표 사진 '${p.img}' 파일이 없습니다 (대소문자 포함)`);

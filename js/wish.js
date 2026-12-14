@@ -22,7 +22,7 @@
       $(".wrap").classList.remove("has-buybar");
       main.innerHTML = `<div class="page-hd"><h1>찜한 상품</h1><p>마음에 드는 상품을 모아 두는 곳</p></div>
         <div class="ct-empty"><i class="heart-ic">${I.heart}</i><b>아직 찜한 상품이 없어요</b><p>상품의 하트를 누르면 여기에 모입니다.</p>
-          <div><a class="btn-dark" href="shop.html">상품 보러 가기</a><a class="btn-line" href="shop.html?sort=rank">랭킹 보기</a></div></div>
+          <div><a class="btn-dark" href="shop.html">상품 보러 가기</a><a class="btn-line" href="shop.html?sort=rank">추천 상품 보기</a></div></div>
         <div class="band"></div><section class="sec"><div class="sec-hd"><div><h2>지금 인기 있는 상품</h2><p>하트를 눌러 담아 보세요</p></div></div>
           <div class="hscroll">${P.slice(0, 8).map(mini).join("")}</div></section>`;
       KL.arrows(); return;

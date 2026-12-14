@@ -63,7 +63,7 @@
     <section class="gal" aria-label="상품 사진" style="background:${p.bg}">
       <div class="gal-track">${SHOTS.map((s, i) => `<div>${shot(s, i ? "" : esc(p.name), i ? 'loading="lazy"' : 'fetchpriority="high"')}</div>`).join("")}</div>
       <div class="gal-count" aria-hidden="true">1 / ${SHOTS.length}</div>
-      <div class="gal-badges">${KL.allSold(p) ? '<span class="sold">품절</span>' : ""}${p.isNew ? '<span class="nw">NEW</span>' : ""}${p.off ? '<span class="hot">HOT DEAL</span>' : ""}${p.rank <= 10 ? `<span>랭킹 ${p.rank}위</span>` : ""}</div>
+      <div class="gal-badges">${KL.allSold(p) ? '<span class="sold">품절</span>' : ""}${p.isNew ? '<span class="nw">NEW</span>' : ""}${p.off ? '<span class="hot">HOT DEAL</span>' : ""}</div>
     </section>
     <div class="gal-thumbs" role="tablist" aria-label="사진 선택">${SHOTS.map((s, i) => `<button role="tab" aria-selected="${!i}" class="${i ? "" : "on"}" data-shot="${i}" aria-label="${s.label}" style="background:${p.bg}">${shot(s, "")}</button>`).join("")}</div>
 

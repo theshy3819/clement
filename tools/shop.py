@@ -28,7 +28,7 @@ QUALITY = 82
 MAX_KB = 500                          # 사진 한 장 최대 용량
 
 REQUIRED_NEW = ["name", "en", "cat", "typeKr", "color", "price", "desc", "spec", "origin"]
-ALLOWED_NEW = set(REQUIRED_NEW) | {"type", "hex", "orig", "stock", "detail", "points", "sizes", "sizeLabel",
+ALLOWED_NEW = set(REQUIRED_NEW) | {"type", "hex", "orig", "stock", "dealEnd", "detail", "points", "sizes", "sizeLabel",
                                     "soldOut", "sizeNote", "isNew", "photos", "fit"}
 TEXT_FIELDS = ["name", "en", "typeKr", "color", "desc", "detail", "sizeNote", "sizeLabel", "origin"]
 
@@ -99,6 +99,17 @@ def texts_of(p):
 
 
 # ---------------------------------------------------------------- 검사
+def valid_date(v):
+    import datetime
+    if not isinstance(v, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+        return False
+    try:
+        datetime.date.fromisoformat(v)
+        return True
+    except ValueError:
+        return False
+
+
 def check_product(p, terms, cat_list, type_map, real_rules=True):
     """상품 하나를 검사해 오류 목록을 돌려준다"""
     e = []
@@ -128,6 +139,12 @@ def check_product(p, terms, cat_list, type_map, real_rules=True):
         e.append(f"{pid}: 종류 '{t[0]}' 는 이미 '{type_map[t[0]][0]} · {type_map[t[0]][1]}' 로 쓰이고 있습니다")
     if p.get("img") and not site_path_exists(p["img"]):
         e.append(f"{pid}: 대표 사진 '{p['img']}' 파일이 없습니다 (대소문자 포함)")
+
+    if p.get("dealEnd") is not None:   # 행사 종료일: 홈 핫딜 카운트다운은 이 날짜가 있을 때만 나온다
+        if p.get("orig") is None:
+            e.append(f"{pid}: 행사 종료일(dealEnd)은 할인 상품(orig 있음)에만 넣을 수 있습니다")
+        if not valid_date(p["dealEnd"]):
+            e.append(f"{pid}: 행사 종료일(dealEnd) '{p['dealEnd']}' 형식이 틀렸습니다 (예: 2026-12-31)")
 
     if p.get("real") and real_rules:
         imgs = p.get("imgs") or []
@@ -326,7 +343,7 @@ def cmd_add(folder, dry):
         "isNew": spec.get("isNew", True), "reviews": 0, "stock": spec.get("stock", 0), "desc": spec["desc"].strip(),
         "real": True, "imgs": imgs, "origin": spec["origin"].strip(), "spec": spec["spec"],
     }
-    for k in ("detail", "points", "sizes", "sizeLabel", "soldOut", "sizeNote"):
+    for k in ("dealEnd", "detail", "points", "sizes", "sizeLabel", "soldOut", "sizeNote"):
         if spec.get(k) not in (None, "", []):
             entry[k] = spec[k]
 
