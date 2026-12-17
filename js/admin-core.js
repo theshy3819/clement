@@ -127,6 +127,35 @@
     return "c" + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(2, "0");
   }
 
+  /* ---------------------------------------------------------------- 메인 배너 (js/banners.js) */
+  const BANNERS_PATH = "js/banners.js";
+  const BANNER_LINK = /^[a-z0-9-]+\.html(\?[^\s"'<>]*)?(#[\w-]*)?$/;
+  const BANNERS_HEAD = `/* 메인 배너 — 관리자 페이지 '배너' 탭에서 고친다. 규칙 검사: tools/shop.py check · js/admin-core.js checkBanners
+   img: 배너 사진(정사각형) / id: 상품 사진을 그대로 쓸 때 상품 ID / eye: 작은 제목 / h: 큰 제목 / p: 설명 / to: 누르면 갈 페이지 / hidden: 숨김 */
+window.BANNERS = `;
+  function parseBanners(text) {
+    const a = text.indexOf("["), b = text.lastIndexOf("]");
+    if (a < 0 || b < a) throw new Error("배너 파일 형식을 읽을 수 없습니다");
+    return JSON.parse(text.slice(a, b + 1));
+  }
+  const serializeBanners = list => BANNERS_HEAD + JSON.stringify(list, null, 2) + ";\n";
+  // tools/shop.py 의 check_banners 와 같은 규칙
+  function checkBanners(list, { products, paths, terms }) {
+    const e = [], ids = new Set(products.map(p => p.id));
+    if (list.length > 8) e.push("배너: 8개까지 넣을 수 있습니다");
+    list.forEach((x, i) => {
+      const tag = `배너 ${i + 1}`;
+      if (!String(x.h || "").trim()) e.push(`${tag}: 큰 제목(h)이 없습니다`);
+      for (const [k, mx] of [["eye", 20], ["h", 30], ["p", 40]]) if (String(x[k] || "").length > mx) e.push(`${tag}: '${k}' 는 ${mx}자까지입니다`);
+      if (x.id) { if (!ids.has(x.id)) e.push(`${tag}: 상품 '${x.id}' 이(가) 없습니다`); }
+      else if (!x.img || !paths.has(x.img)) e.push(`${tag}: 배너 사진 '${x.img}' 파일이 없습니다`);
+      if (x.to && !BANNER_LINK.test(x.to)) e.push(`${tag}: 링크는 사이트 안 페이지만 쓸 수 있습니다 (예: shop.html?cat=가방)`);
+      const hits = findBanned(["eye", "h", "p"].map(k => x[k] || "").join(" "), terms);
+      if (hits.length) e.push(`${tag}: 쓸 수 없는 표현 — ${hits.join(", ")}`);
+    });
+    return e;
+  }
+
   /* ---------------------------------------------------------------- base64 · 글자 */
   function b64ToText(b64) {
     const bin = atob(b64.replace(/\s/g, ""));
@@ -195,6 +224,39 @@
       return { snap, data, cats: parseCats(aText), terms: parseBanned(bText) };
     }
 
+    /* 배너 저장: 커밋 하나. mutate(banners, ctx) → { list, add: [{path, sha}], remove: [path], message } */
+    async commitBanners(mutate, { retries = 3, onStep } = {}) {
+      for (let attempt = 1; ; attempt++) {
+        onStep && onStep(attempt > 1 ? "최신 내용으로 다시 맞추는 중" : "저장소 확인 중");
+        const { snap, data, terms } = await this.load();
+        const cur = snap.files.has(BANNERS_PATH) ? parseBanners(await this.readText(snap, BANNERS_PATH)) : [];
+        const out = await mutate(cur, { snap });
+        const add = out.add || [], remove = (out.remove || []).filter(p => snap.files.has(p));
+        const paths = new Set(snap.files.keys());
+        remove.forEach(p => paths.delete(p)); add.forEach(f => paths.add(f.path));
+        const errors = checkBanners(out.list, { products: data.list, paths, terms });
+        if (errors.length) { const err = new GitHubError("규칙 검사를 통과하지 못했습니다", 0); err.errors = errors; throw err; }
+        onStep && onStep("저장하는 중");
+        const tree = await this.api(`${this.base}/git/trees`, { method: "POST", body: { base_tree: snap.treeSha, tree: [
+          { path: BANNERS_PATH, mode: "100644", type: "blob", content: serializeBanners(out.list) },
+          ...add.map(f => ({ path: f.path, mode: "100644", type: "blob", sha: f.sha })),
+          ...remove.map(p => ({ path: p, mode: "100644", type: "blob", sha: null })),
+        ] } });
+        const commit = await this.api(`${this.base}/git/commits`, { method: "POST", body: { message: out.message, tree: tree.sha, parents: [snap.sha] } });
+        try {
+          await this.api(`${this.base}/git/refs/heads/${this.branch}`, { method: "PATCH", body: { sha: commit.sha, force: false } });
+          return { sha: commit.sha, list: out.list, paths };
+        } catch (e) {
+          if (e.status === 422 && attempt < retries) continue;
+          throw e.status === 422 ? new GitHubError("다른 곳에서 동시에 저장하고 있어 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", 422) : e;
+        }
+      }
+    }
+    async loadBanners() {
+      const { snap, data } = await this.load();
+      return { banners: snap.files.has(BANNERS_PATH) ? parseBanners(await this.readText(snap, BANNERS_PATH)) : [], products: data.list, paths: new Set(snap.files.keys()) };
+    }
+
     /* 한 번의 저장 = 커밋 하나.
        mutate(list, ctx) 는 저장 시점의 최신 상품 목록을 받아 { list, add: [{path, sha}], remove: [path], message } 를 돌려준다.
        그 사이 다른 곳(Claude, 다른 관리자 창)에서 저장했으면 최신 상태로 다시 적용한다. */
@@ -227,7 +289,7 @@
     }
   }
 
-  const api = { PRODUCTS_PATH, OUT_DIR, MAX_KB, parseProducts, serializeProducts, parseCats, parseBanned, findBanned, checkProduct, checkAll, typeMapOf, nextId, offOf, b64ToText, bytesToB64, Repo, GitHubError };
+  const api = { PRODUCTS_PATH, BANNERS_PATH, parseBanners, serializeBanners, checkBanners, OUT_DIR, MAX_KB, parseProducts, serializeProducts, parseCats, parseBanned, findBanned, checkProduct, checkAll, typeMapOf, nextId, offOf, b64ToText, bytesToB64, Repo, GitHubError };
   root.AdminCore = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

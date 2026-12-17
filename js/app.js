@@ -230,7 +230,7 @@
         $$(`[data-wish="${w.dataset.wish}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
         toast(on ? "찜한 상품에 담았어요" : "찜을 해제했어요");
         document.dispatchEvent(new CustomEvent("wish-change", { detail: { id: w.dataset.wish, on } })); return; }
-      if (e.target.closest("[data-logout]")) { e.preventDefault(); user.clear(); syncUser(); openDrawer(false); return toast("로그아웃했어요"); }
+      if (e.target.closest("[data-logout]")) { e.preventDefault(); user.clear(); try { Object.keys(localStorage).filter(k => k.startsWith("sb-")).forEach(k => localStorage.removeItem(k)); } catch {} syncUser(); openDrawer(false); return toast("로그아웃했어요"); }
       const s = e.target.closest("[data-soon]");
       if (s) { e.preventDefault(); toast(`${s.dataset.soon} 기능은 준비 중입니다`); return; }
       if (e.target.closest('[data-open="drawer"]')) return openDrawer(!$(".drawer.show"));

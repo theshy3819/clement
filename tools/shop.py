@@ -201,6 +201,7 @@ def check_all(products=None, quiet=False):
         type_map.setdefault(p.get("type"), (p.get("cat"), p.get("typeKr")))
     for p in products:
         errors += check_product(p, terms, cat_list, type_map)
+    errors += check_banners(products, terms)
     if not quiet:
         real = sum(1 for p in products if p.get("real"))
         if errors:
@@ -210,6 +211,43 @@ def check_all(products=None, quiet=False):
         else:
             print(f"검사 통과: 상품 {len(products)}개 (실제 상품 {real}개, 샘플 {len(products) - real}개)")
     return errors
+
+
+# ---------------------------------------------------------------- 메인 배너 (js/banners.js)
+BANNERS = os.path.join(ROOT, "js", "banners.js")
+BANNER_LINK = re.compile(r"[a-z0-9-]+\.html(\?[^\s\"'<>]*)?(#[\w-]*)?")
+
+
+def check_banners(products, terms):
+    """배너 파일 검사 — js/admin-core.js 의 checkBanners 와 같은 규칙"""
+    if not os.path.exists(BANNERS):
+        return []
+    s = io.open(BANNERS, encoding="utf-8").read()
+    try:
+        banners = json.loads(s[s.index("["):s.rindex("]") + 1])
+    except ValueError:
+        return ["배너: js/banners.js 형식을 읽을 수 없습니다"]
+    e, ids = [], {p.get("id") for p in products}
+    if len(banners) > 8:
+        e.append("배너: 8개까지 넣을 수 있습니다")
+    for n, x in enumerate(banners, 1):
+        tag = f"배너 {n}"
+        if not str(x.get("h", "")).strip():
+            e.append(f"{tag}: 큰 제목(h)이 없습니다")
+        for k, mx in (("eye", 20), ("h", 30), ("p", 40)):
+            if len(str(x.get(k, ""))) > mx:
+                e.append(f"{tag}: '{k}' 는 {mx}자까지입니다")
+        if x.get("id"):
+            if x["id"] not in ids:
+                e.append(f"{tag}: 상품 '{x['id']}' 이(가) 없습니다")
+        elif not x.get("img") or not site_path_exists(x["img"]):
+            e.append(f"{tag}: 배너 사진 '{x.get('img')}' 파일이 없습니다")
+        if x.get("to") and not BANNER_LINK.fullmatch(x["to"]):
+            e.append(f"{tag}: 링크는 사이트 안 페이지만 쓸 수 있습니다 (예: shop.html?cat=가방)")
+        hits = find_banned(" ".join(str(x.get(k, "")) for k in ("eye", "h", "p")), terms)
+        if hits:
+            e.append(f"{tag}: 쓸 수 없는 표현 — {', '.join(hits)}")
+    return e
 
 
 # ---------------------------------------------------------------- 사진 처리

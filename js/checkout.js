@@ -1,6 +1,11 @@
-/* 주문 · 결제: 배송지 입력 · 할인 · 결제 수단 · 약관 동의 (시안 — 실제 결제·전송 없음) */
+/* 주문 · 결제: 배송지 입력 · 할인 · 결제 수단 · 약관 동의
+   LIVE(쇼핑몰 서버 + 토스페이먼츠 연결됨)이면 실제 주문 · 결제, 아니면 시안(실제 결제 · 전송 없음) */
 (() => {
   const { $, $$, won, esc, byId, I, cart, toast, href, RULES } = KL;
+  const LIVE = !!(window.SHOP && SHOP.on && SHOP.tossClientKey && window.TossPayments);
+  const site = location.href.replace(/[^/?#]*([?#].*)?$/, "");
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("fail")) setTimeout(() => toast(qs.get("message") || "결제가 완료되지 않았어요"), 300);
   const main = $("main");
   const mem = { get: (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const key = i => `${i.id}|${i.size}`;
@@ -16,27 +21,31 @@
     return;
   }
 
-  const HAVE_PT = 10000;   // 샘플 보유 적립금
+  let HAVE_PT = LIVE ? 0 : 10000;   // 시안: 샘플 보유 적립금 / LIVE: 회원 적립금 (비회원 0)
+  let member = null, myCoupons = [];
   const PAYS = [["card", "신용 · 체크카드", "일시불 또는 할부"], ["easy", "간편결제", "등록한 결제 수단으로"], ["bank", "실시간 계좌이체", "은행 앱으로 이체"], ["vbank", "무통장입금", "24시간 이내 입금"]];
   const MEMOS = ["요청사항 없음", "문 앞에 놓아 주세요", "경비실에 맡겨 주세요", "배송 전 연락 주세요", "직접 입력"];
   const AGREES = [["a1", true, "주문 상품과 결제 정보를 확인했습니다"], ["a2", true, "개인정보 수집 · 이용에 동의합니다"], ["a3", false, "혜택 · 이벤트 알림 수신에 동의합니다"]];
-  const state = { coupon: mem.get("kl_coupon", false), gift: mem.get("kl_gift", false), usePt: 0, pay: "card" };
+  const state = { coupon: LIVE ? false : mem.get("kl_coupon", false), couponId: null, gift: mem.get("kl_gift", false), usePt: 0, pay: "card" };
+  // LIVE 쿠폰 할인: 서버(pricing.ts)와 같은 규칙. 최종 금액은 서버가 다시 계산한다
+  const couponOf = sub => { const c = myCoupons.find(x => x.id === state.couponId); if (!c || sub < c.min_order) return 0;
+    let v = c.rate > 0 ? round10(sub * c.rate) : c.amount; if (c.max_discount) v = Math.min(v, c.max_discount); return Math.min(v, sub - 100); };
 
   const calc = () => {
     const sum = fn => items.reduce((a, i) => a + fn(byId(i.id)) * i.qty, 0);
     const goods = sum(p => p.orig || p.price), sub = sum(p => p.price), dealOff = goods - sub;
-    const couponOff = state.coupon ? round10(sub * RULES.COUPON) : 0;
-    const maxPt = Math.min(HAVE_PT, sub - couponOff);
+    const couponOff = LIVE ? couponOf(sub) : state.coupon ? round10(sub * RULES.COUPON) : 0;
+    const maxPt = Math.max(0, Math.min(HAVE_PT, sub - couponOff - (LIVE ? 100 : 0)));
     const ptOff = Math.max(0, Math.min(maxPt, Math.floor(state.usePt / 10) * 10));
     const total = sub - couponOff - ptOff;
     return { goods, sub, dealOff, couponOff, ptOff, maxPt, total, qty: items.reduce((a, i) => a + i.qty, 0),
-      earn: round10(total * RULES.POINT) + (sub >= RULES.BONUS ? RULES.BONUS_PT : 0) };
+      earn: LIVE && !member ? 0 : round10(total * RULES.POINT) + (sub >= RULES.BONUS ? RULES.BONUS_PT : 0) };
   };
   const fld = (id, label, attrs, req = true) => `<div class="fld"><label for="${id}">${label}${req ? '<em aria-hidden="true">*</em>' : ""}</label>
       <input id="${id}" name="${id}" ${attrs} ${req ? 'required aria-required="true"' : ""}><p class="err" id="e-${id}" role="alert"></p></div>`;
 
   main.innerHTML = `${steps(1)}
-    <div class="page-hd"><h1>주문 · 결제</h1><p>시안 화면입니다. 실제로 결제되지 않으며 입력한 정보는 어디에도 전송되지 않습니다.</p></div>
+    <div class="page-hd"><h1>주문 · 결제</h1>${LIVE ? "" : "<p>시안 화면입니다. 실제로 결제되지 않으며 입력한 정보는 어디에도 전송되지 않습니다.</p>"}</div>
     <form id="order" novalidate>
       <details class="ck-items" open><summary><span>주문 상품</span><b>${items.length}종 · ${calc().qty}개</b></summary>
         <ul>${items.map(i => { const p = byId(i.id); return `<li><a class="thumb" href="${href(p)}"><img src="${p.img}" alt=""></a>
@@ -57,9 +66,10 @@
       <div class="band"></div>
 
       <section class="sec ct-opts"><div class="sec-hd"><div><h2>할인 · 적립금</h2></div></div>
-        <div class="opt-row"><div><b>쿠폰</b><span>WELCOME 10% · 신규 가입 쿠폰 (샘플)</span></div>
-          <button type="button" class="tog" data-coupon></button></div>
-        <div class="opt-row pt-row"><div><b><label for="pt">적립금 사용</label></b><span>보유 ${won(HAVE_PT)} · 10원 단위 (샘플)</span></div>
+        <p class="help" id="guestHelp" hidden><a href="login.html?next=checkout.html">로그인</a>하면 쿠폰과 적립금을 쓸 수 있어요.</p>
+        <div class="opt-row" id="couponRow"><div><b>쿠폰</b><span id="couponTxt">WELCOME 10% · 신규 가입 쿠폰 (샘플)</span></div>
+          ${LIVE ? '<select id="couponSel" aria-label="쿠폰 선택"></select>' : '<button type="button" class="tog" data-coupon></button>'}</div>
+        <div class="opt-row pt-row" id="ptRow"><div><b><label for="pt">적립금 사용</label></b><span id="ptTxt">보유 ${won(HAVE_PT)} · 10원 단위 (샘플)</span></div>
           <div class="with-btn"><input id="pt" type="text" inputmode="numeric" value="0" aria-describedby="ptHelp"><button type="button" class="btn-sm" data-ptall>전액 사용</button></div></div>
         <p class="help" id="ptHelp"></p>
         <div class="opt-row"><div><b>선물 포장</b><span>요청 시 무료 · 쇼핑백 동봉</span></div>
@@ -68,11 +78,11 @@
       </section>
       <div class="band"></div>
 
-      <section class="sec"><div class="sec-hd"><div><h2>결제 수단</h2><p>시안에서는 수단만 고를 수 있어요</p></div></div>
+      ${LIVE ? `<section class="sec"><div class="sec-hd"><div><h2>결제 수단</h2></div></div><div id="payment-method"></div><div id="agreement"></div></section>` : `<section class="sec"><div class="sec-hd"><div><h2>결제 수단</h2><p>시안에서는 수단만 고를 수 있어요</p></div></div>
         <div class="pays" role="radiogroup" aria-label="결제 수단">${PAYS.map(([v, t, s]) => `<label class="pay"><input type="radio" name="pay" value="${v}" ${v === "card" ? "checked" : ""}><span><b>${t}</b><small>${s}</small></span></label>`).join("")}</div>
         <div class="fld" id="instBox"><label for="inst">할부</label><select id="inst">${["일시불", "2개월 무이자", "3개월 무이자", "6개월 무이자"].map(m => `<option>${m}</option>`).join("")}</select></div>
         <p class="help" id="payHelp"></p>
-      </section>
+      </section>`}
       <div class="band"></div>
 
       <section class="sum" aria-label="결제 금액" id="sum"></section>
@@ -81,7 +91,7 @@
       <section class="sec agree"><label class="all"><input type="checkbox" id="agAll">전체 동의</label>
         <ul>${AGREES.map(([id, req, t]) => `<li><label><input type="checkbox" id="${id}" ${req ? 'data-req aria-required="true"' : ""}><span><em>${req ? "필수" : "선택"}</em>${t}</span></label><a href="#" data-soon="약관 보기">보기</a></li>`).join("")}</ul>
         <p class="err" id="e-agree" role="alert"></p></section>
-      <p class="note">디자인 시안입니다. 결제 버튼을 눌러도 결제·전송되지 않고, 주문 완료 화면에 보여줄 내용만 이 탭에 잠시 보관됩니다.</p>
+      ${LIVE ? "" : '<p class="note">디자인 시안입니다. 결제 버튼을 눌러도 결제·전송되지 않고, 주문 완료 화면에 보여줄 내용만 이 탭에 잠시 보관됩니다.</p>'}
     </form>`;
 
   $(".wrap").classList.add("has-buybar");
@@ -93,13 +103,14 @@
   function sync() {
     const c = calc();
     if (state.usePt !== c.ptOff) { state.usePt = c.ptOff; pt.value = c.ptOff; }
-    $("[data-coupon]").classList.toggle("on", state.coupon); $("[data-coupon]").setAttribute("aria-pressed", state.coupon);
-    $("[data-coupon]").textContent = state.coupon ? "적용됨" : "적용하기";
+    const cb = $("[data-coupon]");
+    if (cb) { cb.classList.toggle("on", state.coupon); cb.setAttribute("aria-pressed", state.coupon); cb.textContent = state.coupon ? "적용됨" : "적용하기"; }
+    if (LIVE && widgets && c.total !== lastAmount) { lastAmount = c.total; widgets.setAmount({ currency: "KRW", value: c.total }).catch(() => {}); }
     $("[data-gift]").classList.toggle("on", state.gift); $("[data-gift]").setAttribute("aria-checked", state.gift);
     $("#giftBox").hidden = !state.gift;
     $("#ptHelp").textContent = c.maxPt < HAVE_PT ? `이번 주문에는 최대 ${won(c.maxPt)}까지 쓸 수 있어요` : "";
-    $("#instBox").hidden = state.pay !== "card";
-    $("#payHelp").textContent = { card: "", easy: "결제하기를 누르면 간편결제 화면으로 이동합니다 (시안에서는 생략).", bank: "결제하기를 누르면 은행 선택 화면으로 이동합니다 (시안에서는 생략).", vbank: "주문 후 24시간 안에 입금하면 결제가 완료됩니다 (샘플 안내)." }[state.pay];
+    if (!LIVE) $("#instBox").hidden = state.pay !== "card";
+    if (!LIVE) $("#payHelp").textContent = { card: "", easy: "결제하기를 누르면 간편결제 화면으로 이동합니다 (시안에서는 생략).", bank: "결제하기를 누르면 은행 선택 화면으로 이동합니다 (시안에서는 생략).", vbank: "주문 후 24시간 안에 입금하면 결제가 완료됩니다 (샘플 안내)." }[state.pay];
     $("#sum").innerHTML = `<h2>결제 금액</h2>
       <div><span>상품 금액 (${c.qty}개)</span><span>${won(c.goods)}</span></div>
       ${c.dealOff ? `<div><span>핫딜 할인</span><span class="minus">−${won(c.dealOff)}</span></div>` : ""}
@@ -152,7 +163,7 @@
   };
   Object.keys(RULE).forEach(id => $(`#${id}`).addEventListener("blur", e => { if (e.target.value || e.target.getAttribute("aria-invalid") === "true") setErr(id, RULE[id](e.target.value)); }));
 
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     let firstBad = null;
     Object.keys(RULE).forEach(id => { const msg = RULE[id]($(`#${id}`).value); setErr(id, msg); if (msg && !firstBad) firstBad = $(`#${id}`); });
@@ -163,6 +174,7 @@
 
     const c = calc(), d = new Date(), two = n => String(n).padStart(2, "0");
     const memo = $("#memo").value === "직접 입력" ? $("#memoText").value.trim() : $("#memo").value;
+    if (LIVE) return payLive(memo);
     mem.set("kl_order", {
       no: `CL${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${String(Math.floor(Math.random() * 9000) + 1000)}`,
       at: d.toISOString(), items, ...c,
@@ -181,6 +193,58 @@
     location.href = "complete.html";
   });
 
+  /* ---------- 실제 결제 (토스페이먼츠 결제위젯) ---------- */
+  let widgets = null, lastAmount = 0, paying = false;
+  async function payLive(memo) {
+    if (paying) return;
+    paying = true; const btn = $("#payBtn"); btn.disabled = true;
+    try {
+      const o = await SHOP.fn("order-create", {
+        items: items.map(i => ({ id: i.id, size: String(i.size), qty: i.qty })),
+        userCouponId: state.couponId, usePoints: state.usePt, gift: state.gift, giftMsg: $("#giftMsg").value.trim(),
+        shipping: { name: $("#name").value.trim(), phone: $("#tel").value, zip: $("#zip").value, addr1: $("#addr1").value.trim(), addr2: $("#addr2").value.trim(),
+          memo: memo === "요청사항 없음" ? "" : memo },
+      });
+      if (o.amount !== calc().total) toast(`결제 금액이 ${won(o.amount)}으로 다시 계산됐어요`);
+      await widgets.setAmount({ currency: "KRW", value: o.amount }); lastAmount = o.amount;
+      // 결제를 마치고 돌아오면 장바구니에서 이 상품들만 뺀다
+      mem.set("kl_paying", { orderId: o.orderId, keys: items.map(key) });
+      await widgets.requestPayment({
+        orderId: o.orderId, orderName: o.orderName,
+        successUrl: site + "complete.html", failUrl: site + "checkout.html?fail=1",
+        customerName: $("#name").value.trim(), customerMobilePhone: $("#tel").value.replace(/\D/g, ""),
+        ...(member ? { customerEmail: member.email } : {}),
+      });
+    } catch (err) {
+      if (err && err.code !== "USER_CANCEL") toast(err.message || "결제를 시작하지 못했어요");
+    } finally { paying = false; btn.disabled = false; }
+  }
+
+  async function initLive() {
+    member = await SHOP.me();
+    if (member) {
+      HAVE_PT = member.points;
+      myCoupons = await SHOP.coupons();
+      if (!$("#name").value) $("#name").value = member.name;
+      if (!$("#tel").value && member.phone) $("#tel").value = member.phone;
+      $("#ptTxt").textContent = `보유 ${won(HAVE_PT)} · 10원 단위`;
+      $("#couponTxt").textContent = myCoupons.length ? `사용 가능 ${myCoupons.length}장` : "사용 가능한 쿠폰이 없어요";
+      $("#couponSel").innerHTML = `<option value="">사용 안 함</option>` + myCoupons.map(x => `<option value="${x.id}">${esc(x.name)}${x.min_order ? ` (${won(x.min_order)} 이상)` : ""}</option>`).join("");
+      $("#couponSel").disabled = !myCoupons.length;
+      $("#couponSel").addEventListener("change", e => { state.couponId = +e.target.value || null; sync();
+        if (state.couponId && !calc().couponOff) toast("이 주문에는 쓸 수 없는 쿠폰이에요"); });
+    } else {
+      $("#guestHelp").hidden = false; $("#couponRow").hidden = true; $("#ptRow").hidden = true; $("#ptHelp").hidden = true;
+    }
+    const tp = TossPayments(SHOP.tossClientKey);
+    widgets = tp.widgets({ customerKey: member ? member.id : TossPayments.ANONYMOUS });
+    lastAmount = calc().total;
+    await widgets.setAmount({ currency: "KRW", value: lastAmount });
+    await Promise.all([widgets.renderPaymentMethods({ selector: "#payment-method", variantKey: "DEFAULT" }), widgets.renderAgreement({ selector: "#agreement", variantKey: "AGREEMENT" })]);
+    sync();
+  }
+
   const me = KL.user.get(); if (me) $("#name").value = me.name;
   sync();
+  if (LIVE) initLive().catch(err => { console.error(err); toast("결제 화면을 불러오지 못했어요. 새로고침해 주세요"); $("#payBtn").disabled = true; });
 })();

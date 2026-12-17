@@ -8,12 +8,10 @@
 
   /* ---------- 데이터 (모두 시안용 샘플) ---------- */
   // img: 연출 컷 / id: 상품 컷(상품 사진 배경색을 슬라이드 배경으로 사용)
-  const HERO = [
+  // 메인 배너: js/banners.js (관리자 페이지에서 수정). 파일이 없으면 기본 배너
+  const HERO = (Array.isArray(window.BANNERS) && window.BANNERS.some(b => !b.hidden) ? window.BANNERS : [
     { img: M("hero-01"), eye: "NEW SEASON", h: "가방과 로퍼, 이 계절의 기본", p: "레더 백 · 로퍼 컬렉션 모아보기", to: "shop.html?cat=가방" },
-    { img: M("hero-02"), eye: "OUTER", h: "코트 한 벌로 끝내는 겨울", p: "울 코트 · 다운 재킷 · 부츠", to: "shop.html?cat=의류" },
-    { id: "c06", eye: "HOT DEAL", h: "핫딜 최대 35%", p: "수량 한정 · 품절 시 종료", to: "shop.html?deal=1" },
-    { img: M("hero-03"), eye: "WATCH & JEWELRY", h: "작은 것으로 완성하는 룩", p: "시계 · 뱅글 · 선글라스", to: "shop.html?cat=시계·주얼리" },
-  ];
+  ]).filter(b => !b.hidden);
   const QUICK = [
     ["SHOP", "shop.html", I.grid], ["핫딜", "shop.html?deal=1", I.fire, "HOT"], ["추천", "shop.html?sort=rank", I.heart], ["신상품", "shop.html?sort=new", I.spark], ["특가", "shop.html?sort=low", I.tag],
     ...KL.CATS.map(c => [c.replace("시계·", ""), `shop.html?cat=${c}`, first(p => p.cat === c) || I.tag]),
@@ -48,7 +46,7 @@
     ["선물 포장", "쇼핑백 · 기프트 카드 안내", I.tag], ["배송 · 교환 안내", "무료배송 · 수령 후 7일 이내", I.truck],
   ];
   // 홈에 고정된 샘플 상품을 관리자에서 숨기거나 지워도 깨지지 않게, 지금 보이는 상품만 남긴다
-  const slides = HERO.filter(s => !s.id || byId(s.id));
+  const slides = HERO.filter(s => s.id ? byId(s.id) : s.img);
   const picks = PICKS.filter(k => byId(k.id));
   const looks = LOOKS.map(l => ({ ...l, ids: l.ids.filter(byId) })).filter(l => l.ids.length >= 2);
   const reviews = REVIEWS.filter(([id]) => byId(id));
@@ -75,9 +73,9 @@
   main.innerHTML = `
     <h1 class="sr">CLEMENT 클레망 — 셀렉트샵</h1>
     <section class="hero" aria-roledescription="carousel" aria-label="프로모션">
-      <div class="hero-track">${slides.map((s, i) => `<a class="slide" href="${s.to}" style="background:${s.id ? byId(s.id).bg : "#2a2420"}">
-        <img src="${s.id ? byId(s.id).img : s.img}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
-        <div class="cap"><div class="eyebrow">${s.eye}</div><h2>${s.h}</h2><p>${s.p}</p><span class="cta">보러가기 →</span></div></a>`).join("")}</div>
+      <div class="hero-track">${slides.map((s, i) => `<a class="slide" href="${esc(s.to || "shop.html")}" style="background:${s.id ? byId(s.id).bg : "#2a2420"}">
+        <img src="${esc(s.id ? byId(s.id).img : s.img)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
+        <div class="cap"><div class="eyebrow">${esc(s.eye || "")}</div><h2>${esc(s.h)}</h2><p>${esc(s.p || "")}</p><span class="cta">보러가기 →</span></div></a>`).join("")}</div>
       <div class="hero-bars" aria-hidden="true">${slides.map(() => "<i><u></u></i>").join("")}</div>
       <div class="hero-count" aria-hidden="true">1 / ${slides.length}</div>
       <button class="hero-nav prev" aria-label="이전 배너">${I.up}</button><button class="hero-nav next" aria-label="다음 배너">${I.up}</button>

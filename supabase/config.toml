@@ -1,0 +1,12 @@
+# 서버 함수는 회원 로그인 없이도(비회원 주문) 호출된다. 회원 확인은 함수 안에서 직접 한다.
+[functions.order-create]
+verify_jwt = false
+
+[functions.payment-confirm]
+verify_jwt = false
+
+[functions.order-lookup]
+verify_jwt = false
+
+[functions.payment-cancel]
+verify_jwt = false

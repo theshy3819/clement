@@ -169,3 +169,44 @@ input[type=color] { width: 40px; height: 40px; padding: 3px; border: 1px solid v
 .toast { position: fixed; left: 50%; bottom: 28px; z-index: 70; max-width: 90vw; padding: 11px 18px; border-radius: 22px; background: rgba(17,17,17,.94); color: #fff; font-size: 13px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .3s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } .busy i, .pill.run i { animation: none; } }
+
+/* ---------- 상단 화면 전환 · 배너 · 주문 · 매출 (js/admin-shop.js) ---------- */
+.views { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: #ececea; }
+.views button { height: 30px; padding: 0 12px; border-radius: 7px; font-weight: 600; color: #666; white-space: nowrap; }
+.views button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+@media (max-width: 640px) { .views { order: 8; flex-basis: 100%; overflow-x: auto; } }
+.hint { margin: -6px 0 14px; font-size: 13px; color: var(--sub); }
+.bcard { margin-bottom: 16px; padding: 18px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.bcard h2 { margin-bottom: 12px; font-size: 15px; }
+.bgrid { display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
+.bpic { display: grid; gap: 10px; align-content: start; }
+.bpic .th { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #f1f0ec; display: grid; place-items: center; color: var(--sub); font-size: 12px; }
+.bpic .th img { width: 100%; height: 100%; object-fit: cover; }
+.bform { display: grid; gap: 12px; align-content: start; }
+.bform .acts { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 640px) { .bgrid { grid-template-columns: 1fr; } .bpic .th { max-width: 220px; } }
+.tbl small { display: block; color: var(--sub); font-size: 12px; }
+.tbl.ord td { vertical-align: top; font-size: 13px; }
+.tbl.ord .acts { flex-wrap: wrap; justify-content: flex-start; }
+.tbl .trk { margin-top: 4px; }
+.shipbox { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.shipbox select, .shipbox input { width: auto; height: 32px; font-size: 13px; }
+.shipbox input { width: 150px; }
+.chip.st-paid { background: #fff4d6; color: #8a5a00; }
+.chip.st-preparing { background: #eef2ff; color: #3b4fb8; }
+.chip.st-shipped { background: var(--accent-soft); color: var(--accent); }
+.chip.st-delivered { background: var(--ok-soft); color: var(--ok); }
+.chip.st-cancelled { background: var(--err-soft); color: var(--err); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.kpis > div { padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.kpis small { display: block; font-size: 12px; color: var(--sub); }
+.kpis b { font-size: 19px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.tbl.mini { border: 0; }
+.tbl.mini tr { display: table-row; padding: 0; }
+.tbl.mini td { display: table-cell; padding: 7px 6px; border-bottom: 1px solid #f1f1ef; font-size: 13px; white-space: nowrap; }
+.tbl.mini td.r { text-align: right; }
+.tbl.mini td.r small { display: inline; margin-left: 6px; }
+.tbl.mini .barcell { width: 40%; }
+.tbl.mini .barcell i { display: block; height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; }

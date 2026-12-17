@@ -39,7 +39,8 @@
   }, true);
   const img = (path, alt = "") => `<img src="${esc(path)}" data-raw="${esc(rawUrl(path))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-  const S = { repo: null, list: [], cats: [], terms: [], paths: new Set(), warn: [], filter: "all", q: "", busy: 0, ed: null, deploy: null };
+  const S = { repo: null, list: [], cats: [], terms: [], paths: new Set(), warn: [], filter: "all", q: "", busy: 0, ed: null, deploy: null, view: "products" };
+  const VIEWS = [["products", "상품"], ["banners", "배너"], ["orders", "주문 · 배송"], ["sales", "매출"]];
 
   /* ---------------------------------------------------------------- 진행 · 알림 */
   function busy(msg) {
@@ -156,6 +157,7 @@
     app.innerHTML = `
       <header class="top">
         <div class="brand">CLEMENT <small>관리자</small></div>
+        <nav class="views" id="views">${VIEWS.map(([k, t]) => `<button type="button" data-view="${k}" class="${S.view === k ? "on" : ""}">${t}</button>`).join("")}</nav>
         <span class="pill" id="deploy" aria-live="polite"><i></i><span></span></span>
         <span class="sp"></span>
         <a class="link" href="index.html" target="_blank" rel="noopener">사이트 보기 ↗</a>
@@ -187,6 +189,16 @@
       TARGET.branch === "master" ? `${TARGET.owner}/${TARGET.repo} 연결됨` : `테스트 브랜치 '${TARGET.branch}' — 사이트에는 반영되지 않아요`);
     $("#reload").onclick = reload;
     $("#logout").onclick = () => logout();
+    $("#views").addEventListener("click", e => {
+      const b = e.target.closest("button[data-view]");
+      if (!b || b.dataset.view === S.view) return;
+      if (S.ed && S.ed.dirty && !confirm("편집 중인 내용이 사라집니다. 이동할까요?")) return;
+      closeEditor(true); S.view = b.dataset.view; renderMain();
+    });
+    if (S.view !== "products") {
+      $("#reload").onclick = () => window.AdminShop.render(S.view, $("main.main"));
+      return window.AdminShop.render(S.view, $("main.main"));
+    }
     $("#add").onclick = () => openEditor(null);
     $("#q").addEventListener("input", e => { S.q = e.target.value.trim(); renderTable(); });
     $("#tabs").addEventListener("click", e => {
@@ -267,7 +279,7 @@
     try {
       const res = await S.repo.commit(mutate, { onStep: b });
       S.list = res.list; S.paths = res.paths; S.warn = [];
-      renderTable();
+      if ($("#tbl")) renderTable();
       watchDeploy(res.sha);
       return res;
     } finally { b.close(); }
@@ -823,6 +835,9 @@
       } else fail(e);
     } finally { b.close(); }
   }
+
+  // 배너 · 주문 · 매출 화면(js/admin-shop.js)이 같이 쓰는 것
+  window.AdminApp = { S, TARGET, $, $$, esc, won, img, busy, toast, fail, watchDeploy, processPhoto, sleep };
 
   /* ---------------------------------------------------------------- 시작 */
   const t = savedToken();
