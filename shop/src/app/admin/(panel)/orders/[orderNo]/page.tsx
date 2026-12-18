@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import CancelWithdrawButton from "@/components/admin/CancelWithdrawButton";
 import { AddressForm, MemoBox, OrderItemsPanel, PayIssueButtons, ReceiptForm, RefundDoneButton } from "@/components/admin/OrderActions";
-import { PaymentRequestPanel } from "@/components/admin/PaymentRequestPanel";
 import { RefundPanel } from "@/components/admin/RefundPanel";
 import { Card, fmtDate, fmtPhone, OrderStatusBadge, TableSkeleton } from "@/components/admin/ui";
 import { minusWon, won } from "@/lib/format";
@@ -13,9 +12,6 @@ import { pointRateText } from "@/lib/grade-calc";
 import { adminStatusLabel, paymentMethodLabel, type PaymentMethod } from "@/lib/shop-types";
 import { requireAdmin } from "@/lib/server/admin/auth";
 import { getAdminOrder } from "@/lib/server/admin/orders";
-import { openClaimsOfOrder } from "@/lib/server/claims";
-import { claimAdminStatusLabel, claimTypeLabel } from "@/lib/claims";
-import { isPaidOrder, listPaymentRequests } from "@/lib/server/payment-requests";
 import { listOrderPayments } from "@/lib/server/payments/service";
 import { CARRIERS, getSettings } from "@/lib/server/settings";
 import { shipmentsOf } from "@/lib/server/shipments";
@@ -71,10 +67,7 @@ async function OrderDetail({ params }: PageProps<"/admin/orders/[orderNo]">) {
   // 결제사로 받지 않고 직접 받은 금액 (무통장 입금·관리자가 적은 받은 금액). 카드와 섞인 주문(추가 결제 등)은 이 금액만큼만 환불액을 손으로 적는다
   const directReceived = Math.max(0, order.receiptPrice - pgPayments.filter((p) => p.applied).reduce((s, p) => s + p.amount, 0));
   // 추가 결제 요청: 결제를 마친 주문에 미수금이 있을 때 보낼 수 있다. 보낸 내역이 있으면 계속 보여 준다
-  const paymentRequests = await listPaymentRequests(order.id);
-  const canRequestPayment = isPaidOrder(order) && a.misu > 0 && !order.refundNeeded && !order.payIssue;
   // 고객이 낸 취소·반품·교환 신청 중 아직 끝나지 않은 것. 신청이 있어도 여기서 상품 상태를 바꿀 수 있다
-  const openClaims = await openClaimsOfOrder(order.id);
 
   return (
     <div className="space-y-5">
@@ -88,21 +81,6 @@ async function OrderDetail({ params }: PageProps<"/admin/orders/[orderNo]">) {
         {order.status === "cancelled" && canWrite && <CancelWithdrawButton orderNo={order.orderNo} />}
       </div>
 
-      {openClaims.length > 0 && (
-        <div className="rounded-xl border border-[#f1dfb5] bg-[#fff9e9] px-5 py-3 text-[13px] leading-6 text-[#8a5a00]">
-          <p className="font-semibold">고객이 낸 신청이 있습니다</p>
-          <ul className="mt-0.5">
-            {openClaims.map((c) => (
-              <li key={c.id}>
-                <Link href={`/admin/claims?id=${c.id}`} className="font-semibold underline underline-offset-2">
-                  {claimTypeLabel[c.type]} 신청 #{c.id}
-                </Link>{" "}
-                · {claimAdminStatusLabel[c.status]} · {fmtDate(c.createdAt)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       {order.refundNeeded && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#f3c4c6] bg-[#fff8f8] px-5 py-3 text-[13px] text-[#d93036]">
@@ -276,11 +254,6 @@ async function OrderDetail({ params }: PageProps<"/admin/orders/[orderNo]">) {
               </p>
             )}
           </Card>
-          {(canRequestPayment || paymentRequests.length > 0) && (
-            <Card title="추가 결제 요청">
-              <PaymentRequestPanel orderNo={order.orderNo} canWrite={canWrite} misu={a.misu} canRequest={canRequestPayment} hasEmail={!!order.ordererEmail && !order.ordererEmail.endsWith("@invalid")} requests={paymentRequests} />
-            </Card>
-          )}
           <Card title="상점메모">
             <MemoBox orderNo={order.orderNo} memo={order.adminMemo} canWrite={canWrite} />
           </Card>

@@ -61,8 +61,8 @@ export const SECTION_SCREEN: Record<SettingsSection, { href: string; label: stri
   claims: { href: "/admin/settings", label: "쇼핑몰 설정" },
   reviews: { href: "/admin/settings", label: "쇼핑몰 설정" },
   points: { href: "/admin/settings/point-limit", label: "적립금 사용 한도" },
-  sns: { href: "/admin/settings/sns", label: "SNS 링크" },
-  badges: { href: "/admin/settings/badges", label: "상품 배지 · 종류" },
+  sns: { href: "/admin/settings/basic", label: "기본 설정" },
+  badges: { href: "/admin/settings", label: "쇼핑몰 설정" },
   branding: { href: "/admin/settings/design", label: "디자인" },
   theme: { href: "/admin/settings/design", label: "디자인" },
   seo: { href: "/admin/settings/seo", label: "검색 노출" },
@@ -71,10 +71,10 @@ export const SECTION_SCREEN: Record<SettingsSection, { href: string; label: stri
   // 아래 구역은 전용 화면이 아직 없다. 기본값으로 동작한다
   productPhrases: { href: "/admin/products", label: "상품 관리" },
   media: { href: "/admin/settings", label: "쇼핑몰 설정" },
-  popup: { href: "/admin/popups", label: "팝업 관리" },
+  popup: { href: "/admin/settings", label: "쇼핑몰 설정" },
   home: { href: "/admin/home-sections", label: "메인 진열" },
-  inquiryTypes: { href: "/admin/inquiries", label: "1:1 문의" },
-  productKinds: { href: "/admin/settings/badges", label: "상품 배지 · 종류" },
+  inquiryTypes: { href: "/admin/settings", label: "쇼핑몰 설정" },
+  productKinds: { href: "/admin/settings", label: "쇼핑몰 설정" },
 };
 
 /** 글 틀에 남아 있는 [채울 곳] 표시 (기본 약관 틀은 상점이 채울 곳을 대괄호로 적어 둔다) */

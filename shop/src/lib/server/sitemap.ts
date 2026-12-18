@@ -8,7 +8,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCommerce, type Category } from "@/lib/commerce";
 import { CATALOG_TAG } from "@/lib/commerce/db";
 import { db, schema } from "@/lib/db";
-import { listBrands } from "./brands";
 import { getPublicNotices } from "./content";
 import { siteUrl } from "./mail/send";
 import { getSettings } from "./settings";
@@ -77,17 +76,15 @@ async function scope(): Promise<string | null> {
 export async function sitemapEntries(): Promise<SitemapEntry[]> {
   const site = await scope();
   if (!site) return [];
-  const [tree, brands, notices, first] = await Promise.all([
+  const [tree, notices, first] = await Promise.all([
     getCommerce().getCategories(),
-    mock() ? [] : listBrands(),
     mock() ? [] : getPublicNotices(),
     productRows(0, SITEMAP_PRODUCTS_PER_FILE),
   ]);
   const at = (path: string, lastModified?: Date): SitemapEntry => ({ url: `${site}${path}`, ...(lastModified ? { lastModified } : {}) });
-  const fixed = [at("/"), at("/brand"), at("/reviews"), at("/notice"), at("/faq"), at("/terms"), at("/privacy")];
+  const fixed = [at("/"), at("/notice"), at("/terms"), at("/privacy")];
   const others = [
     ...flat(tree).map((c) => at(`/category/${encodeURIComponent(c.id)}`)),
-    ...brands.map((b) => at(`/brand/${encodeURIComponent(b.name)}`)),
     ...notices.map((n) => at(`/notice/${n.id}`, n.createdAt)),
   ];
   const items = first.map((p) => at(`/product/${p.id}`, p.updatedAt));

@@ -9,9 +9,6 @@ import { ChevronIcon } from "../icons";
 
 export const COMMUNITY_LINKS = [
   { href: links.notice, label: "공지사항" },
-  { href: links.faq, label: "자주 묻는 질문" },
-  { href: links.review, label: "REVIEW" },
-  { href: links.inquiries, label: "1:1 문의" },
 ];
 
 /** PC 헤더 위의 얇은 줄: 로그인/회원가입(또는 로그아웃/마이페이지) · 주문조회 · 커뮤니티(내려오는 메뉴) */

@@ -64,7 +64,7 @@ async function Body({ searchParams }: PageProps<"/admin/stats/day">) {
             다음 날 →
           </Link>
         )}
-        <Link href={`/admin/orders/list?from=${date}&to=${date}`} className={`${adminBtn.small} ml-auto`}>
+        <Link href={`/admin/orders?from=${date}&to=${date}`} className={`${adminBtn.small} ml-auto`}>
           주문 상세목록에서 보기
         </Link>
       </div>

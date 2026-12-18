@@ -14,7 +14,7 @@ import { api, ApiError } from "@/lib/client/api";
 import { TRACKING_RE } from "@/lib/admin-order-board";
 import { adminStatusLabel, type ItemStatus } from "@/lib/shop-types";
 import { trackUrlFor } from "@/lib/track-url";
-import { isExchangeable, isPreExchangeItem } from "@/lib/exchange-calc";
+import { isPreExchangeItem } from "@/lib/exchange-calc";
 import Modal from "./Modal";
 import OptionChangeButton from "./OptionChangeButton";
 import { adminBtn, adminInput, ExchangeTag, OrderStatusBadge } from "./ui";
@@ -111,19 +111,6 @@ export function OrderItemsPanel({
   const byId = new Map(items.map((i) => [i.id, i]));
   const names = (ids: number[]) => ids.map((id) => byId.get(id)).filter((i): i is Item => !!i);
 
-  /** 교환 처리 창을 연다 (체크한 상품이 미리 체크된다). 넓은 화면은 새 창, 좁은 화면·팝업이 막힌 곳은 같은 창 */
-  function openExchange() {
-    setShipDone(null);
-    const ids = [...checked].filter((id) => {
-      const it = byId.get(id);
-      return it && isExchangeable(it);
-    });
-    if (checked.size && !ids.length) return setWarn("주문·입금·준비·배송·완료 상태의 상품만 교환할 수 있습니다.");
-    setWarn(null);
-    const url = `/admin/exchange/${encodeURIComponent(orderNo)}${ids.length ? `?items=${ids.join(",")}` : ""}`;
-    const w = window.innerWidth >= 1024 ? window.open(url, `exchange-${orderNo}`, "width=1280,height=900,scrollbars=yes,resizable=yes") : null;
-    if (!w) router.push(url);
-  }
 
   async function apply(ids: number[], to: ItemStatus, shipment?: { carrier: string; trackingNo: string; shippedAt: string | null }) {
     const quantities = Object.fromEntries(ids.filter((id) => qty[id] && Number(qty[id]) !== byId.get(id)?.quantity).map((id) => [id, Number(qty[id])]));
@@ -316,9 +303,6 @@ export function OrderItemsPanel({
               {adminStatusLabel[s]}
             </button>
           ))}
-          <button type="button" disabled={busy || !items.some((i) => isExchangeable(i))} onClick={openExchange} className={adminBtn.outline} title="교환 처리 창을 엽니다">
-            교환
-          </button>
         </div>
       )}
       {warn && (
@@ -333,8 +317,7 @@ export function OrderItemsPanel({
       )}
       <p className="text-[12px] leading-5 text-sub">
         [배송]을 누르면 운송장을 물어 고른 상품에 남깁니다. 입금·준비 상품만 골랐으면 그 상품만 먼저 출고됩니다. 배송·완료로 바꾸면 창고재고에서 빠지고, 배송 뒤 주문·취소·반품·품절로 바꾸면 재고가 돌아옵니다. 모든
-        상품이 취소·반품·품절이면 주문이 취소되고 쓴 적립금을 돌려줍니다. [교환]은 교환 처리 창을 엽니다: 교환 상품이 &lsquo;준비&rsquo;로 추가되고, 교환 전 상품은 이 목록에서 빠져 아래 &lsquo;교환
-        내역&rsquo;에만 남습니다.
+        상품이 취소·반품·품절이면 주문이 취소되고 쓴 적립금을 돌려줍니다. 교환은 고객센터로 받아 반품 처리 후 새로 주문해 주세요.
       </p>
       {note}
 

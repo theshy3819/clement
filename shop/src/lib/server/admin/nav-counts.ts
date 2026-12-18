@@ -14,10 +14,9 @@ export async function navOrderCounts(): Promise<NavCounts> {
       ready: sql<number>`count(*) filter (where ${orders.status} in ('paid', 'preparing'))::int`,
       // 환불 필요(재고 없음)·결제 확인 필요: 사람이 처리해야 끝나는 주문
       issue: sql<number>`count(*) filter (where ${orders.refundNeeded} or ${orders.payIssue} is not null)::int`,
-      claims: sql<number>`(select count(*)::int from claims where claims.status = 'requested')`,
     })
     .from(orders);
-  return { wait: row?.wait ?? 0, ready: row?.ready ?? 0, issue: row?.issue ?? 0, claims: row?.claims ?? 0 };
+  return { wait: row?.wait ?? 0, ready: row?.ready ?? 0, issue: row?.issue ?? 0, };
 }
 
 /** 메뉴 주소 → 건수 (0 은 넣지 않는다) */
@@ -26,6 +25,5 @@ export function navBadges(c: NavCounts): Record<string, number> {
   if (c.wait > 0) out["/admin/orders/wait"] = c.wait;
   if (c.ready > 0) out["/admin/orders/ready"] = c.ready;
   if (c.issue > 0) out["/admin/orders/cancel"] = c.issue;
-  if ((c.claims ?? 0) > 0) out["/admin/claims"] = c.claims!;
   return out;
 }

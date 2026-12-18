@@ -7,7 +7,6 @@ import type { Category } from "@/lib/commerce";
 import { links } from "@/lib/links";
 import { BackIcon, BagIcon, BoltIcon, ClockIcon, PercentIcon, SearchIcon, UserIcon } from "../icons";
 import { AccountLinks } from "./AccountLinks";
-import { NewAnswerDot } from "@/components/account/AnswerSeen";
 import { CartBadge } from "./CartBadge";
 import { Logo, type LogoProps } from "./Logo";
 import { OrderLookupLink } from "./OrderLookupLink";
@@ -143,7 +142,6 @@ export function Header({
                 className="relative block p-2.5"
               >
                 <UserIcon width={24} height={24} />
-                <NewAnswerDot className="absolute right-1.5 top-1.5" />
               </Link>
               <div className="invisible absolute right-0 top-full z-10 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/acct:visible group-focus-within/acct:opacity-100 group-hover/acct:visible group-hover/acct:opacity-100">
                 <div className="flex min-w-[200px] flex-col gap-2.5 border border-line bg-white px-5 py-4 text-[13px] text-sub shadow-[0_18px_40px_-18px_rgba(0,0,0,0.25)]">

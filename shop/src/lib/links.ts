@@ -10,8 +10,4 @@ export const links = {
   join: "/join",
   recent: "/recent",
   notice: "/notice",
-  faq: "/faq",
-  inquiries: "/mypage/inquiries",
-  /** 후기 전체보기 (app/(shop)/reviews/page.tsx) */
-  review: "/reviews",
 };

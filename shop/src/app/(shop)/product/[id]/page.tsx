@@ -14,9 +14,6 @@ import { BuyBox } from "@/components/shop/BuyBox";
 import { Container, Skeleton } from "@/components/shop/ui";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductJsonLd } from "@/components/product/ProductJsonLd";
-import { ProductQuestions } from "@/components/review/ProductQuestions";
-import { ProductReviews } from "@/components/review/ProductReviews";
-import { ReviewStrip } from "@/components/review/ReviewStrip";
 import { DetailLayout } from "@/components/product/DetailLayout";
 import { detailText, visibleBlocks } from "@/lib/detail-layout";
 import { ProductNoticeTable } from "@/components/product/NoticeTable";
@@ -25,8 +22,6 @@ import { imageSources } from "@/lib/image";
 import { findCategory } from "@/lib/commerce/home";
 import { discountRate, won } from "@/lib/format";
 import { getDetailBlocks } from "@/lib/server/content";
-import { listProductReviewStrip } from "@/lib/server/reviews";
-import { replyLabelOf } from "@/lib/reply-label";
 import { getSettings } from "@/lib/server/settings";
 import { productShippingText } from "@/lib/shipping-calc";
 
@@ -114,9 +109,7 @@ async function ProductContent({ params }: PageProps<"/product/[id]">) {
 
         <div>
           {product.brand && (
-            <Link href={`/brand/${encodeURIComponent(product.brand)}`} className="mb-1 inline-block text-[13px] font-semibold text-sub hover:text-ink">
-              {product.brand} ›
-            </Link>
+            <p className="mb-1 text-[13px] font-semibold text-sub">{product.brand}</p>
           )}
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-[20px] font-bold leading-snug text-ink lg:text-[24px]">{product.name}</h1>
@@ -165,11 +158,6 @@ async function ProductContent({ params }: PageProps<"/product/[id]">) {
         </div>
       </div>
 
-      {/* 구매 영역 바로 아래: 사진 후기 줄. 사진 후기가 없으면 아무것도 그리지 않는다 (전체 후기는 아래쪽 구매후기) */}
-      <Suspense fallback={null}>
-        <PhotoReviews productId={id} />
-      </Suspense>
-
       {/* 관련상품 (관리자 > 상품 수정에서 고른 것). 없으면 아무것도 그리지 않는다 */}
       <Suspense fallback={null}>
         <RelatedProducts productId={id} />
@@ -190,17 +178,9 @@ async function ProductContent({ params }: PageProps<"/product/[id]">) {
       {/* 상품정보제공고시: 항목은 상품 종류의 고시 틀을 따른다 */}
       <ProductNoticeTable kind={product.kind} notice={product.notice} />
 
-      <ProductReviews productId={id} />
-      <ProductQuestions productId={id} />
 
     </div>
   );
-}
-
-async function PhotoReviews({ productId }: { productId: string }) {
-  const n = Number(productId);
-  const { total, reviews } = Number.isInteger(n) && n > 0 ? await listProductReviewStrip(n) : { total: 0, reviews: [] };
-  return <ReviewStrip total={total} reviews={reviews} replyLabel={replyLabelOf((await getSettings()).branding)} />;
 }
 
 async function RelatedProducts({ productId }: { productId: string }) {

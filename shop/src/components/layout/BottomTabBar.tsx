@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { links } from "@/lib/links";
 import { BagIcon, HomeIcon, MenuIcon, SearchIcon, UserIcon } from "../icons";
-import { NewAnswerDot } from "@/components/account/AnswerSeen";
 import { CartBadge } from "./CartBadge";
 import { useMenu } from "./MenuContext";
 
@@ -36,7 +35,6 @@ export function BottomTabBar() {
         </Link>
         <Link href={links.mypage} className={`${item} relative`}>
           <UserIcon width={22} height={22} className="text-ink" />
-          <NewAnswerDot className="absolute left-1/2 top-2 ml-2" />
           마이
         </Link>
       </div>

@@ -46,9 +46,9 @@ beforeAll(async () => {
 });
 
 describe("sitemap", () => {
-  it("메인·분류·판매 중과 품절 상품·브랜드·공지·안내 화면이 기준 주소(SITE_URL)로 들어간다", async () => {
+  it("메인·분류·판매 중과 품절 상품·공지·안내 화면이 기준 주소(SITE_URL)로 들어간다", async () => {
     const urls = (await sitemapEntries()).map((e) => e.url);
-    for (const path of ["/", "/category/top", "/category/tee", `/product/${ids["판매 중"]}`, `/product/${ids["품절"]}`, `/brand/${encodeURIComponent("가나 브랜드")}`, `/notice/${ids.notice}`, "/notice", "/faq", "/terms", "/privacy"]) {
+    for (const path of ["/", "/category/top", "/category/tee", `/product/${ids["판매 중"]}`, `/product/${ids["품절"]}`, `/notice/${ids.notice}`, "/notice", "/terms", "/privacy"]) {
       expect(urls).toContain(`${SITE}${path}`);
     }
     expect(new Set(urls).size).toBe(urls.length);

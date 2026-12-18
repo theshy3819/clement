@@ -30,12 +30,6 @@ export default function AdminProductsPage(props: PageProps<"/admin/products">) {
             <Link href="/admin/products/stock" className={adminBtn.outline}>
               재고 관리
             </Link>
-            <Link href="/admin/products/keywords" className={adminBtn.outline}>
-              검색어 일괄 설정
-            </Link>
-            <Link href="/admin/products/import" className={adminBtn.outline}>
-              엑셀 일괄 등록
-            </Link>
             <Link href="/admin/products/new" className={adminBtn.brand}>
               + 상품 등록
             </Link>

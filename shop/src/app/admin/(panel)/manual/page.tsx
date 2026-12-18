@@ -35,18 +35,6 @@ const GUIDE: { title: string; steps: Step[] }[] = [
     ],
   },
   {
-    title: "브랜드 모아보기 화면 정리하기",
-    steps: [{ text: "브랜드 모아보기에서 감출 브랜드를 고릅니다. 상품 판매에는 영향이 없습니다.", href: "/admin/brands", menu: "쇼핑몰관리 > 브랜드 관리" }],
-  },
-  {
-    title: "배송·상품 안내 이미지 넣기",
-    steps: [{ text: "모든 상품 상세에 함께 나오는 안내 이미지를 올립니다.", href: "/admin/detail-blocks", menu: "쇼핑몰관리 > 상세 안내 이미지(배송·상품)" }],
-  },
-  {
-    title: "SNS 버튼 주소 바꾸기 (인스타·카카오톡)",
-    steps: [{ text: "화면에 떠 있는 카카오톡·인스타그램 버튼의 주소를 바꿉니다. 비워 두면 버튼이 사라집니다.", href: "/admin/settings/sns", menu: "쇼핑몰관리 > SNS 링크 관리" }],
-  },
-  {
     title: "적립금 수동 지급하기",
     steps: [
       { text: "회원 한 명에게 적립금을 주거나 뺍니다.", href: "/admin/points", menu: "회원관리 > 적립금 관리" },
@@ -54,11 +42,11 @@ const GUIDE: { title: string; steps: Step[] }[] = [
     ],
   },
   {
-    title: "회원·통계·게시판 확인하기",
+    title: "회원·통계·공지 확인하기",
     steps: [
       { text: "회원을 찾고 주문·적립금·쿠폰을 봅니다.", href: "/admin/members", menu: "회원관리 > 회원관리" },
       { text: "기간별 매출을 봅니다.", href: "/admin/stats", menu: "쇼핑몰현황/기타 > 매출현황" },
-      { text: "공지사항·1:1 문의·후기를 관리합니다.", href: "/admin/boards", menu: "게시판관리 > 게시판관리" },
+      { text: "공지사항과 약관·안내문을 고칩니다.", href: "/admin/notices", menu: "게시판 > 공지사항" },
     ],
   },
   {
@@ -78,14 +66,9 @@ const GUIDE: { title: string; steps: Step[] }[] = [
     ],
   },
   {
-    title: "추천 검색어 정하기",
-    steps: [{ text: "검색 화면에 보일 추천 검색어를 직접 정합니다. 정한 것이 없으면 검색 기록으로 인기검색어를 자동으로 채웁니다.", href: "/admin/keywords", menu: "마케팅 > 추천 검색어" }],
-  },
-  {
     title: "운영 시 꼭 알아두세요",
     steps: [
       { text: "쇼핑몰 설정 저장, 적립금·쿠폰 지급, 환불 금액 확정, 회원·주문 파일 내려받기는 대표 관리자만 할 수 있습니다." },
-      { text: "직원 계정과 메뉴별 권한은 여기서 정합니다.", href: "/admin/staff", menu: "환경설정 > 관리권한설정" },
       { text: "지운 상품·글은 휴지통에서 되살릴 수 있습니다. 휴지통과 내 계정은 왼쪽 아래 계정 상자에 있습니다.", href: "/admin/trash", menu: "휴지통" },
     ],
   },

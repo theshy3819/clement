@@ -15,13 +15,9 @@ import { requireAdmin } from "@/lib/server/admin/auth";
 import { getLaunchChecks } from "@/lib/server/admin/launch-check";
 import { CRON_JOB_LABEL, CRON_STALE_MS, lastCronRuns, type CronStatus } from "@/lib/server/cron";
 import { dashboardStats, listAdminOrders } from "@/lib/server/admin/orders";
-import { pendingClaimCount } from "@/lib/server/claims";
-import { unansweredInquiryCount } from "@/lib/server/inquiries";
-import { unansweredQuestionCount } from "@/lib/server/questions";
 import { memberSummary } from "@/lib/server/admin/members";
 import { dashboardWidgets } from "@/lib/server/admin/stats";
 import { listAdminPoints, pointKindLabel } from "@/lib/server/points";
-import { pendingReviewCount } from "@/lib/server/reviews";
 import { withJosa } from "@/lib/josa";
 
 export default function AdminDashboardPage(props: PageProps<"/admin">) {
@@ -50,19 +46,15 @@ async function Dashboard({ searchParams }: PageProps<"/admin">) {
   const canOrders = can(admin, "orders");
   const canMembers = can(admin, "members");
   const isOwner = admin.role === "owner";
-  const [stats, recent, unanswered, pendingReviews, widgets, members, points, inquiries, launch, cron, pendingClaims] = await Promise.all([
+  const [stats, recent, widgets, members, points, launch, cron] = await Promise.all([
     dashboardStats(),
     canOrders ? listAdminOrders({ page: 1 }) : null,
-    can(admin, "reviews") ? unansweredQuestionCount() : 0,
-    can(admin, "reviews") ? pendingReviewCount() : 0,
     can(admin, "stats") ? dashboardWidgets() : null,
     canMembers ? memberSummary() : null,
     canMembers ? listAdminPoints({ page: 1 }) : null,
-    can(admin, "reviews") ? unansweredInquiryCount() : 0,
     // 오픈 전 점검과 자동 처리 상태는 대표에게만 (설정을 바꿀 수 있는 사람). 읽지 못해도 나머지 화면은 그대로 나온다
     isOwner ? getLaunchChecks().catch((e) => (console.error("[admin] 오픈 전 점검 실패", e), null)) : null,
     isOwner || canOrders ? lastCronRuns().catch(() => null) : null,
-    canOrders ? pendingClaimCount() : 0,
   ]);
   const tiles = [
     { label: "입금전", value: stats.counts.wait, href: "/admin/orders/wait", menu: "orders" },
@@ -82,35 +74,7 @@ async function Dashboard({ searchParams }: PageProps<"/admin">) {
       accent: stats.payIssue > 0,
       menu: "orders",
     },
-    {
-      label: "취소·반품 신청",
-      value: pendingClaims,
-      href: "/admin/claims?status=requested",
-      accent: pendingClaims > 0,
-      menu: "orders",
-    },
     { label: "재고 부족 옵션 (통보수량 이하)", value: stats.lowStockOptions, href: "/admin/products?low=1", menu: "products" },
-    {
-      label: "답변 대기 상품문의",
-      value: unanswered,
-      href: "/admin/questions?answered=no",
-      accent: unanswered > 0,
-      menu: "reviews",
-    },
-    {
-      label: "답변 대기 1:1 문의",
-      value: inquiries,
-      href: "/admin/inquiries?answered=no",
-      accent: inquiries > 0,
-      menu: "reviews",
-    },
-    {
-      label: "승인 대기 후기",
-      value: pendingReviews,
-      href: "/admin/reviews?status=pending",
-      accent: pendingReviews > 0,
-      menu: "reviews",
-    },
   ].filter((t) => can(admin, t.menu as AdminMenu));
 
   return (

@@ -20,7 +20,6 @@ import { MAX_QTY_PER_ITEM } from "@/lib/server/pricing";
 import { qtyHint, qtyLimitIssue } from "@/lib/qty-rules";
 import type { CartView } from "@/lib/shop-types";
 import { QuantityStepper } from "./QuantityStepper";
-import { RestockAlert } from "./RestockAlert";
 import { btn } from "./ui";
 
 type Picked = { id: string; kind: "option" | "supply"; label: string; price: number; stock: number; qty: number };
@@ -152,7 +151,6 @@ export function BuyBox({ product }: { product: ProductDetail }) {
         <button type="button" disabled className={`${btn.primary} mt-6 w-full`}>
           품절
         </button>
-        <RestockAlert product={product} />
       </>
     );
   }
@@ -303,7 +301,6 @@ export function BuyBox({ product }: { product: ProductDetail }) {
       )}
 
       {/* 품절된 옵션이 있으면 재입고 알림 신청 */}
-      <RestockAlert product={product} />
     </div>
   );
 }

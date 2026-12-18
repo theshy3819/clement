@@ -810,10 +810,6 @@ function CatalogStep({ initialCategories, productCount, onPrev }: { initialCateg
               <span className="block text-[14px] font-bold">상품 하나 등록하기 →</span>
               <span className="mt-0.5 block text-[12px] text-white/70">화면에서 직접 입력합니다</span>
             </Link>
-            <Link href="/admin/products/import" className="rounded-xl border border-line px-4 py-3.5 text-ink transition-colors hover:border-ink">
-              <span className="block text-[14px] font-bold">엑셀로 한 번에 올리기 →</span>
-              <span className="mt-0.5 block text-[12px] text-sub">상품이 많을 때 양식에 맞춰 올립니다</span>
-            </Link>
           </div>
           {categories.length === 0 && <p className="mt-2 text-[12px] text-[#8a5a00]">분류를 먼저 하나 만들어야 상품을 담을 수 있습니다.</p>}
         </section>

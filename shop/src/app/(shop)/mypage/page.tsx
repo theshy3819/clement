@@ -8,10 +8,7 @@ import { won } from "@/lib/format";
 import { getCustomer } from "@/lib/server/customer/auth";
 import { orderPageOf, pageCustomerOrders, UNPAID_CANCEL_PREVIEW } from "@/lib/server/customer/orders";
 import { usableCouponCount } from "@/lib/server/coupons";
-import { gradeBenefitText } from "@/lib/grade-calc";
-import { gradeSummary, pendingPurchasePoints } from "@/lib/server/grades";
-import { unseenInquiryAnswerCount } from "@/lib/server/inquiries";
-import { unseenQuestionAnswerCount } from "@/lib/server/questions";
+import { pendingPurchasePoints } from "@/lib/server/grades";
 import { pointBalance } from "@/lib/server/points";
 import { cardPayHref, statusLabelFor } from "@/lib/shop-types";
 
@@ -46,14 +43,11 @@ async function MyPageContent({ searchParams }: PageProps<"/mypage">) {
   if (!me) redirect("/login?next=/mypage");
   const sp = await searchParams;
   const unpaid = sp.view === "unpaid";
-  const [list, points, coupons, grade, earning, newInquiryAnswers, newQuestionAnswers] = await Promise.all([
+  const [list, points, coupons, earning] = await Promise.all([
     pageCustomerOrders(me.id, { page: orderPageOf(sp.page), view: unpaid ? "unpaidCancel" : "main" }),
     pointBalance(me.id),
     usableCouponCount(me.id),
-    gradeSummary(me.id),
     pendingPurchasePoints(me.id),
-    unseenInquiryAnswerCount(me.id),
-    unseenQuestionAnswerCount(me.id),
   ]);
   // 적립 예정 = 아직 쓸 수 없는 적립 + 배송완료 때 받을 구매 적립
   const pendingPoints = points.pending + earning;
@@ -79,26 +73,6 @@ async function MyPageContent({ searchParams }: PageProps<"/mypage">) {
         </div>
       </section>
 
-      {/* 회원 등급: 등급을 쓰는 상점에서만 보인다 */}
-      {grade && (grade.grade || grade.next) && (
-        <section aria-label="회원 등급" className="rounded-xl border border-line px-5 py-4">
-          <p className="text-[13px] text-sub">회원 등급</p>
-          <p className="mt-1 text-[18px] font-bold text-ink">{grade.grade?.name ?? "등급 없음"}</p>
-          {grade.grade && gradeBenefitText(grade.grade) && <p className="mt-0.5 text-[13px] text-brand">{gradeBenefitText(grade.grade)}</p>}
-          {grade.next && (
-            <p className="mt-1.5 text-[12px] leading-5 text-sub">
-              다음 등급 <b className="text-ink">{grade.next.grade.name}</b>까지{" "}
-              {[grade.next.spendLeft > 0 ? `${won(grade.next.spendLeft)} 더 구매` : "", grade.next.ordersLeft > 0 ? `주문 ${grade.next.ordersLeft.toLocaleString()}건 더 완료` : ""].filter(Boolean).join(", ")}
-              하면 올라가요.
-              {gradeBenefitText(grade.next.grade) && ` (${gradeBenefitText(grade.next.grade)})`}
-            </p>
-          )}
-          <p className="mt-1 text-[12px] text-sub">
-            누적 구매 {won(grade.stats.spent)} · 배송완료 주문 {grade.stats.orders.toLocaleString()}건
-          </p>
-        </section>
-      )}
-
       <section className="grid grid-cols-2 gap-3">
         <Link href="/mypage/points" className="rounded-xl border border-line px-5 py-4 hover:border-ink">
           <p className="text-[13px] text-sub">적립금</p>
@@ -118,23 +92,6 @@ async function MyPageContent({ searchParams }: PageProps<"/mypage">) {
         </Link>
         <Link href="/mypage/wishlist" className="flex-1 rounded-xl border border-line px-5 py-3 text-center font-semibold text-ink hover:border-ink">
           보관함
-        </Link>
-        <Link href="/mypage/restock" className="flex-1 rounded-xl border border-line px-5 py-3 text-center font-semibold text-ink hover:border-ink">
-          재입고 알림
-        </Link>
-        <Link href="/mypage/reviews" className="flex-1 rounded-xl border border-line px-5 py-3 text-center font-semibold text-ink hover:border-ink">
-          내 후기
-        </Link>
-        <Link href="/mypage/questions" className="flex-1 rounded-xl border border-line px-5 py-3 text-center font-semibold text-ink hover:border-ink">
-          내 상품문의
-          <NewAnswerBadge count={newQuestionAnswers} />
-        </Link>
-        <Link href="/mypage/inquiries" className="flex-1 rounded-xl border border-line px-5 py-3 text-center font-semibold text-ink hover:border-ink">
-          1:1 문의
-          <NewAnswerBadge count={newInquiryAnswers} />
-        </Link>
-        <Link href="/mypage/claims" className="flex-1 rounded-xl border border-line px-5 py-3 text-center font-semibold text-ink hover:border-ink">
-          취소·반품·교환
         </Link>
       </nav>
 
@@ -214,12 +171,6 @@ async function MyPageContent({ searchParams }: PageProps<"/mypage">) {
       </section>
     </div>
   );
-}
-
-/** 아직 읽지 않은 답변 수 (문의 목록을 열면 사라진다) */
-function NewAnswerBadge({ count }: { count: number }) {
-  if (count <= 0) return null;
-  return <span className="ml-1.5 inline-block rounded-full bg-brand px-1.5 py-0.5 align-middle text-[11px] font-bold leading-none text-on-brand">새 답변 {count > 99 ? "99+" : count}</span>;
 }
 
 type OrderRow = Awaited<ReturnType<typeof pageCustomerOrders>>["orders"][number];

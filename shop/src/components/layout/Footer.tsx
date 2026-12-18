@@ -31,7 +31,6 @@ export function Footer({ logo, shopName, tagline, company: c }: { logo: LogoProp
             <ul className="space-y-1.5 text-[13px] text-white/80">
               <li><OrderLookupLink className="hover:text-white" /></li>
               <li><Link href={links.notice} className="hover:text-white">공지사항</Link></li>
-              <li><Link href={links.faq} className="hover:text-white">자주 묻는 질문</Link></li>
               <li><Link href={links.mypage} className="hover:text-white">마이페이지</Link></li>
             </ul>
           </nav>

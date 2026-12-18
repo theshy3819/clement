@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MemberGrade } from "@/components/admin/GradeManager";
 import { MemberCoupons, MemberMemo, MemberPoints } from "@/components/admin/MemberActions";
 import { Card, fmtDate, fmtPhone, OrderStatusBadge, PageHeader, TableSkeleton } from "@/components/admin/ui";
 import { won } from "@/lib/format";
@@ -119,17 +118,6 @@ async function Member({ params }: PageProps<"/admin/members/[id]">) {
         </div>
 
         <div className="space-y-5">
-          {/* 등급이 하나도 없는 상점에는 보이지 않는다 */}
-          {m.grade.grades.length > 0 && (
-            <MemberGrade
-              memberId={m.id}
-              grades={m.grade.grades.map((g) => ({ id: g.id, name: g.name, discountPercent: g.discountPercent, pointRateBp: g.pointRateBp }))}
-              gradeId={m.grade.gradeId}
-              locked={m.grade.locked}
-              stats={m.grade.stats}
-              canEdit={isOwner && !m.withdrawnAt}
-            />
-          )}
           <MemberPoints memberId={m.id} balance={m.balance} canEdit={isOwner && !m.withdrawnAt} />
           <MemberCoupons
             memberId={m.id}

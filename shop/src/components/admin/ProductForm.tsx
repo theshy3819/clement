@@ -3,13 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/client/api";
-import { DetailBuilder } from "./DetailBuilder";
 import Modal from "./Modal";
-import { ProductPicker, type PickedProduct } from "./ProductPicker";
 import { ImageListEditor } from "./ImageListEditor";
 import { ThumbSlidesEditor } from "./ThumbSlidesEditor";
-import { ProductPhraseField } from "./ProductPhraseField";
-import { blockImages, isTemplateAsset, type DetailBlock } from "@/lib/detail-layout";
+import { type DetailBlock } from "@/lib/detail-layout";
 import { adminBtn, adminInput } from "./ui";
 import type { Badge } from "@/lib/badges";
 import { won } from "@/lib/format";
@@ -34,7 +31,7 @@ import { isAnimatedImage, LARGE_UPLOAD_MAX_BYTES, listAnimationSrc, MAX_DETAIL_I
 import { uploadImage } from "@/lib/client/upload";
 import { useUnsavedGuard } from "@/lib/client/useUnsavedGuard";
 import { cleanKeywords, KEYWORD_COUNT_MAX, KEYWORDS_MAX, keywordsProblem, splitKeywords } from "@/lib/product-keywords";
-import { MAX_RELATED } from "@/lib/product-relations";
+import type { PickedProduct } from "./ProductPicker";
 import type { ShippingType } from "@/lib/shipping-calc";
 
 /** 상품 종류 id (쇼핑몰 설정의 productKinds) */
@@ -115,8 +112,6 @@ export function ProductForm(props: Omit<Parameters<typeof ProductFormBody>[0], "
 
 function ProductFormBody({
   categories,
-  detailBlocks,
-  phrases,
   kinds,
   badgeOptions,
   initial,
@@ -144,7 +139,7 @@ function ProductFormBody({
   const [brand, setBrand] = useState(initial?.brand ?? "");
   const [brandKeywords, setBrandKeywords] = useState(initial?.brandKeywords ?? "");
   const [keywords, setKeywords] = useState(initial?.keywords ?? "");
-  const [related, setRelated] = useState<PickedProduct[]>(initial?.related ?? []);
+  const [related] = useState<PickedProduct[]>(initial?.related ?? []);
   const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? "");
   const [notice, setNotice] = useState<ProductNotice>(initial?.notice ?? {});
   const [kind, setKind] = useState<Kind>(initial?.kind ?? kinds[0]?.id ?? "general");
@@ -152,7 +147,6 @@ function ProductFormBody({
   const kindOptions = kinds.some((k) => k.id === kind) ? kinds : [...kinds, { id: kind, label: `${kind} (지운 종류)` }];
   const noticeFields = noticeTemplateOfKind(kinds, kind).fields;
   // 사이즈 안내 틀: 이 상품 종류에 연결된 것을 먼저, 그 뒤에 다른 종류에 연결된 것. 하나도 없으면 빌더에 실측 사이즈 탭이 나오지 않는다
-  const sizeGuides = [...new Set([kinds.find((k) => k.id === kind)?.sizeGuide, ...kinds.map((k) => k.sizeGuide)].filter((v): v is string => !!v))];
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "");
   const [price, setPrice] = useState(initial ? String(initial.price) : "");
   const [salePrice, setSalePrice] = useState(initial?.salePrice != null ? String(initial.salePrice) : "");
@@ -183,13 +177,11 @@ function ProductFormBody({
   const [thumbSlides, setThumbSlides] = useState<string[]>(initial?.thumbSlides ?? []);
   const [detailImages, setDetailImages] = useState<string[]>(initial?.detailImages ?? []);
   const [detailLayout, setDetailLayout] = useState<DetailBlock[]>(initial?.detailLayout ?? []);
-  const [builderOpen, setBuilderOpen] = useState(false);
-  const [builderApplied, setBuilderApplied] = useState(false);
   /** 확인창: 상품 삭제 · 빌더 그만 쓰기 */
-  const [ask, setAsk] = useState<"remove" | "dropBuilder" | null>(null);
+  const [ask, setAsk] = useState<"remove" | null>(null);
   // 새 상품은 공통 이미지를 넣은 상태로 시작한다
-  const [showDetailTop, setShowDetailTop] = useState(initial?.showDetailTop ?? true);
-  const [showDetailBottom, setShowDetailBottom] = useState(initial?.showDetailBottom ?? true);
+  const [showDetailTop] = useState(initial?.showDetailTop ?? true);
+  const [showDetailBottom] = useState(initial?.showDetailBottom ?? true);
   const [tone, setTone] = useState(initial?.tone ?? "#EEEEEE");
   const [badges, setBadges] = useState<Badge[]>(initial?.badges ?? []);
   const [status, setStatus] = useState<Status>(initial?.status ?? "active");
@@ -324,7 +316,6 @@ function ProductFormBody({
     }
   }
 
-  const builderPhotos = detailLayout.reduce((n, b) => n + blockImages(b).length, 0);
   const submitLabel = saving ? "저장 중…" : editing ? "변경 내용 저장" : "상품 등록";
 
   const priceFields = {
@@ -487,7 +478,9 @@ function ProductFormBody({
               </p>
             </div>
           </div>
-          <ProductPhraseField value={description} onChange={setDescription} initialPhrases={phrases} />
+          <Label text="상품 문구 · 상품 상세의 옵션 위에 보입니다">
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} className={adminInput} />
+          </Label>
           <KeywordsField
             label="검색 키워드"
             value={keywords}
@@ -624,60 +617,20 @@ function ProductFormBody({
           )}
         </Section>
 
-        <Section
-          title="상세페이지"
-          desc="쇼핑몰 상품 상세의 '상품 정보'에 위에서 아래 순서로 보입니다. 공통 상단·하단 이미지는 기본으로 들어가고, 이 상품에서만 뺄 수 있습니다."
-        >
-          <CommonBlock label="공통 상단 이미지" images={detailBlocks.top} on={showDetailTop} onChange={setShowDetailTop} />
-          <div>
-            <p className="mb-1.5 text-[13px] font-semibold text-ink">상품 상세 이미지</p>
-            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-[#f6f6f7] px-3.5 py-3">
-              <button type="button" className={adminBtn.primary} onClick={() => setBuilderOpen(true)}>
-                상세페이지 빌더 열기
-              </button>
-              <span className="min-w-0 flex-1 basis-[220px] text-[12px] leading-5 text-sub">
-                템플릿을 골라 글·사진만 바꾸거나, 사진과 글을 순서대로 쌓아 상세페이지를 만듭니다.
-                <span className="lg:hidden"> 빌더는 넓은 화면(PC)에 맞춰져 있습니다. 휴대폰에서는 아래에서 사진을 바로 올리세요.</span>
-              </span>
-            </div>
-            {detailLayout.length > 0 ? (
-              <div className="rounded-lg border border-line bg-white px-4 py-3.5">
-                <p className="text-[13px] font-semibold text-ink">
-                  빌더로 만든 상세페이지를 쓰고 있습니다 <span className="font-normal text-sub">· 블록 {detailLayout.length}개 · 사진 {builderPhotos}장</span>
-                </p>
-                <p className="mt-1 text-[12px] leading-5 text-sub">
-                  고치려면 위의 [상세페이지 빌더 열기]를 누르세요. 빌더를 그만 쓰면 글·표·여백은 없어지고 올린 사진만 순서대로 남습니다 (템플릿의 견본 사진·측정 그림은 남지 않습니다).
-                </p>
-                <button type="button" className={`${adminBtn.small} mt-2.5`} onClick={() => setAsk("dropBuilder")}>
-                  빌더 그만 쓰기 (사진만 남기기)
-                </button>
-              </div>
-            ) : (
-              <ImageListEditor value={detailImages} onChange={setDetailImages} max={MAX_DETAIL_IMAGES} emptyText="상세 이미지가 없으면 상세 설명 글만 보입니다." />
-            )}
-            {builderApplied && (
-              <p role="status" className="mt-2 text-[12px] font-semibold text-brand">
-                빌더 내용을 넣었습니다. [{editing ? "변경 내용 저장" : "상품 등록"}] 버튼을 눌러야 쇼핑몰에 반영됩니다.
-              </p>
-            )}
-          </div>
-          <CommonBlock label="공통 하단 이미지" images={detailBlocks.bottom} on={showDetailBottom} onChange={setShowDetailBottom} />
-        </Section>
-
-        <Section
-          title="관련상품"
-          desc={`상품 상세에 '관련상품'으로 보입니다 (${MAX_RELATED}개까지, 목록 순서대로). 여기에 넣은 상품의 상세에도 이 상품이 함께 올라가고, 빼면 그쪽에서도 빠집니다. 숨김 상품은 쇼핑몰에 보이지 않고 품절 상품은 뒤로 갑니다.`}
-        >
-          <ProductPicker
-            value={related}
-            onChange={setRelated}
-            categories={categories}
-            max={MAX_RELATED}
-            ordered
-            stack
-            excludeId={initial?.id}
-            listLabel="관련상품"
-            emptyText="관련상품이 없습니다. 위에서 상품을 찾아 [올리기] 하세요. 비워 두면 상품 상세에 관련상품이 보이지 않습니다."
+        <Section title="상세페이지" desc="상품 상세의 '상품 정보'에 위에서 아래 순서로 보입니다.">
+          {detailLayout.length > 0 && (
+            <p className="rounded-lg bg-[#f6f6f7] px-3.5 py-3 text-[12px] leading-5 text-sub">
+              예전에 빌더로 만든 상세(블록 {detailLayout.length}개)를 쓰고 있습니다. 아래 사진을 바꾸고 저장하면 사진 목록으로 바뀝니다.
+            </p>
+          )}
+          <ImageListEditor
+            value={detailImages}
+            onChange={(v) => {
+              setDetailImages(v);
+              setDetailLayout([]);
+            }}
+            max={MAX_DETAIL_IMAGES}
+            emptyText="상세 이미지가 없으면 상세 설명 글만 보입니다."
           />
         </Section>
 
@@ -782,7 +735,7 @@ function ProductFormBody({
       </div>
 
       {/* 좁은 화면: 화면 아래에 붙어 있는 저장 버튼 줄 (긴 폼의 어디에서든 저장할 수 있게) */}
-      {!builderOpen && (
+      {(
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-white/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur xl:hidden">
           <p aria-live="polite" className={`min-w-0 flex-1 text-[12px] font-semibold ${dirty ? "text-[#b25e00]" : "text-sub"}`}>
             {dirty ? "저장하지 않은 변경이 있습니다." : editing ? "바뀐 내용이 없습니다." : "입력한 뒤 등록하세요."}
@@ -814,89 +767,10 @@ function ProductFormBody({
           </p>
         </Modal>
       )}
-      {ask === "dropBuilder" && (
-        <Modal
-          title="빌더 그만 쓰기"
-          onClose={() => setAsk(null)}
-          footer={
-            <>
-              <button type="button" onClick={() => setAsk(null)} className={adminBtn.outline}>
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDetailLayout([]);
-                  setBuilderApplied(false);
-                  setAsk(null);
-                }}
-                className={adminBtn.primary}
-              >
-                사진만 남기기
-              </button>
-            </>
-          }
-        >
-          <p className="text-[14px] leading-6 text-ink">
-            빌더로 만든 상세를 지우고 사진 목록으로 돌아갑니다. 글·표·여백·구분선은 없어지고 올린 사진 {detailImages.length}장만 남습니다. [{editing ? "변경 내용 저장" : "상품 등록"}]을 누르기 전에는 쇼핑몰에 반영되지 않습니다.
-          </p>
-        </Modal>
-      )}
-      {builderOpen && (
-        <DetailBuilder
-          initial={detailLayout}
-          productName={name}
-          storeKey={initial?.id != null ? String(initial.id) : "new"}
-          existingImages={detailImages}
-          sizeGuides={sizeGuides}
-          onApply={(blocks) => {
-            setDetailLayout(blocks);
-            // 빌더를 그만 쓰거나 다른 곳(엑셀 등)에서 볼 때를 위해 사진 목록도 같은 순서로 맞춘다.
-            // 템플릿의 견본 사진·측정 그림은 올린 사진이 아니므로 목록에 넣지 않는다. 같은 사진을 두 번 넣었으면 한 번만
-            if (blocks.length) setDetailImages([...new Set(blocks.flatMap(blockImages).filter((src) => !isTemplateAsset(src)))].slice(0, MAX_DETAIL_IMAGES));
-            setBuilderApplied(true);
-            setBuilderOpen(false);
-          }}
-          onClose={() => setBuilderOpen(false)}
-        />
-      )}
     </form>
   );
 }
 
-/** 공통 상단/하단 이미지: 기본으로 들어가 있고 이 상품에서만 빼거나 다시 넣는다 */
-function CommonBlock({ label, images, on, onChange }: { label: string; images: string[]; on: boolean; onChange: (v: boolean) => void }) {
-  if (images.length === 0) {
-    return (
-      <p className="rounded-lg border border-dashed border-line px-4 py-3 text-[12px] text-sub">
-        {label}가 아직 없습니다.{" "}
-        <a href="/admin/detail-blocks" target="_blank" className="font-semibold text-ink underline">
-          상세 공통 이미지에서 등록 ↗
-        </a>
-        {!on && " (이 상품은 빼 둔 상태)"}
-      </p>
-    );
-  }
-  return (
-    <div className={`flex flex-wrap items-center gap-3 rounded-lg border p-2.5 ${on ? "border-line bg-[#f6f6f7]" : "border-dashed border-line bg-white"}`}>
-      <div className={`flex shrink-0 gap-1 ${on ? "" : "opacity-40 grayscale"}`}>
-        {images.slice(0, 3).map((src) => (
-          // eslint-disable-next-line @next/next/no-img-element -- 공통 이미지 미리보기
-          <img key={src} src={thumbSrc(src)} alt="" className="h-12 w-12 rounded border border-line bg-white object-cover object-top" />
-        ))}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-ink">
-          {label} <span className="font-normal text-sub">· {images.length}장</span>
-        </p>
-        <p className="text-[12px] text-sub">{on ? "이 상품 상세에 들어갑니다." : "이 상품에서는 뺐습니다."}</p>
-      </div>
-      <button type="button" onClick={() => onChange(!on)} className={adminBtn.small}>
-        {on ? "이 상품에서 빼기" : "다시 넣기"}
-      </button>
-    </div>
-  );
-}
 
 /** 추가 분류 (다중분류). 기본 분류 말고도 이 상품이 보일 분류들 */
 function ExtraCategories({

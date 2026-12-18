@@ -1,5 +1,5 @@
 {
-  "name": "mallkit-web",
+  "name": "clement-shop",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -20,7 +20,8 @@
     "mock:images": "tsx scripts/mock/generate-images.ts",
     "db:check": "tsx --env-file-if-exists=.env.local scripts/check-integrity.ts",
     "db:seed:defaults": "tsx --env-file-if-exists=.env.local scripts/seed-defaults.ts",
-    "db:setup": "npm run db:migrate && npm run db:seed:defaults && npm run admin:create",
+    "db:seed:clement": "tsx --env-file-if-exists=.env.local scripts/seed-clement.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed:defaults && npm run db:seed:clement && npm run admin:create",
     "typecheck": "tsc --noEmit",
     "admin:create": "tsx --env-file-if-exists=.env.local scripts/create-admin.ts",
     "db:up": "docker compose up -d --wait",

@@ -3,7 +3,6 @@ import { minusWon, won } from "@/lib/format";
 import { itemStatusLabel, paymentMethodLabel, statusLabelFor, type BankTransfer, type OrderDetail } from "@/lib/shop-types";
 import { CancelOrderButton } from "./CancelOrderButton";
 import { CardPayNotice } from "./CardPayNotice";
-import { ClaimSection } from "./ClaimForm";
 import { CopyButton } from "./CopyButton";
 import { OptionChangeButton } from "./OptionChangeButton";
 import { SummaryRows } from "./ui";
@@ -13,7 +12,7 @@ const dt = (s: string | null) =>
 
 /**
  * 주문 상세 (비회원 주문조회·마이페이지·주문 완료 화면 공용).
- * 결제된 주문의 취소·반품·교환은 맨 아래 신청 영역(ClaimSection)에서 신청하고 관리자가 처리한다.
+ * 결제된 주문의 취소·반품·교환은 고객센터로 연락받아 관리자가 처리한다 (베이직: 고객 신청 화면 없음).
  * 신청을 받지 않는 쇼핑몰이거나 신청할 상품이 없으면 고객센터 안내만 보인다.
  * canCancel: 결제(입금) 전 주문에 '주문 취소하고 장바구니로' 버튼을 보인다 (주문한 본인의 브라우저에서만 된다)
  */
@@ -171,7 +170,7 @@ export function OrderDetailView({ order, canCancel = false }: { order: OrderDeta
       </section>
 
       {/* 결제한 주문: 취소·반품·교환 신청과 그 내역. 결제 전 주문은 위의 '주문 취소' 버튼으로 바로 취소한다 */}
-      {order.paidAt || (!closed && order.status !== "pending_payment") ? <ClaimSection key={order.orderNo} orderNo={order.orderNo} fallback={<HelpNotice closed={closed} />} /> : <HelpNotice closed={closed} />}
+      <HelpNotice closed={closed} />
     </div>
   );
 }

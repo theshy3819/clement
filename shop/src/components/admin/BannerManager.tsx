@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { api } from "@/lib/client/api";
 import { uploadImage } from "@/lib/client/upload";
 import { BANNER_ZIP_MAX, BannerZipError, buildBanner, readZip } from "@/lib/banner-zip";
@@ -270,9 +269,6 @@ function BannerForm({ id, initial, existing, onDone }: { id: number | null; init
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[12px] font-semibold text-ink">움직이는 배너 (zip 파일)</p>
                 <span className="flex gap-3 text-[12px] font-semibold text-brand">
-                  <Link href="/admin/banners/guide" target="_blank" className="hover:underline">
-                    양식 안내
-                  </Link>
                   <a href="/samples/main-slide-sample.zip" download className="hover:underline">
                     샘플 zip 받기
                   </a>
