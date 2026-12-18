@@ -1,0 +1,28 @@
+# 로컬 개발용 Postgres.  사용법: docker compose up -d
+# 이 PC 안에서만 접속되도록 127.0.0.1 에만 열고, 데이터는 도커 볼륨(mallkit-pgdata)에 보관한다.
+# 운영 DB 가 아니므로 비밀번호는 개발용 고정값이다. 운영에서는 절대 쓰지 말 것.
+# 다른 프로젝트도 'web' 폴더에 있으면 compose 이름이 겹쳐 서로의 컨테이너를 바꿔 버리므로 이름을 고정한다
+name: mallkit
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: mallkit-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop-dev
+      POSTGRES_DB: shop
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - mallkit-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  mallkit-pgdata:
