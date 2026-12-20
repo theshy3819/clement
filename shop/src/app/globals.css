@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* 색·글꼴의 기본값 (lib/theme.ts 의 DEFAULT_THEME 과 같게 둔다).
+   실제 값은 쇼핑몰 설정의 디자인에서 오고, 레이아웃이 <style> 로 :root 변수를 덮어쓴다 (themeCss · shopThemeCss) */
+@theme {
+  --color-brand: #1f5c43;
+  /* 대표 색 버튼에 마우스를 올렸을 때 · 대표 색 바탕 위의 글자 (대표 색에서 계산해 넣는다) */
+  --color-brand-hover: #1b4f3a;
+  --color-on-brand: #ffffff;
+  --color-logo: #111111;
+  --color-brand-soft: #edf4f0;
+  /* 어두운 바탕 위에 올리는 밝은 대표 색 (마퀴 구분점 등) */
+  --color-brand-bright: #7cc5a2;
+  --color-ink: #1a1a1a;
+  --color-sub: #666666;
+  --color-line: #e6e6e3;
+  --color-sale: #e5432d;
+  --font-sans: "SUIT", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-logo: "Playfair Display", Georgia, serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-brand) 22%, transparent);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+/* 사이트 공통 가로 폭: 화면 가득, 좌우 여백 4vw (최소 16px, 최대 80px), 최대 1920px */
+@utility shell {
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 80px);
+}
+
+/* 아이폰은 글자가 16px 보다 작은 입력칸을 누르면 화면을 확대한다. 입력칸 글자만 16px 로 올려 확대를 막는다 (iOS 사파리 계열에만 적용).
+   레이어 밖 규칙이라 text-[13px] 같은 유틸리티 클래스보다 우선한다 */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: none) {
+  .group:hover .group-hover\:scale-\[1\.04\] {
+    scale: 1;
+  }
+}
+
+/* 헤더. 바탕·글자색은 디자인 설정(밝게/어둡게)에서 온다. 내리면(data-scrolled) 아래에 선이 생긴다 */
+.site-header {
+  background: color-mix(in srgb, var(--header-bg, #ffffff) 96%, transparent);
+  color: var(--header-fg, var(--color-ink));
+  /* 글자 로고 색 (components/layout/Logo.tsx 가 읽는다) */
+  --logo-color: var(--header-logo, var(--color-logo));
+  border-bottom: 1px solid transparent;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease;
+}
+.site-header[data-scrolled] {
+  border-bottom-color: color-mix(in srgb, var(--header-fg, var(--color-ink)) 12%, transparent);
+}
+
+/* 푸터. 푸터 안의 글자는 모두 흰색 계열 유틸리티(text-white/60 등)로 적혀 있어,
+   이 상자 안에서만 '흰색'을 푸터 글자색으로 바꿔 밝은 바탕·어두운 바탕을 한 번에 맞춘다 */
+.site-footer {
+  --color-white: var(--footer-fg, #ffffff);
+  background: var(--footer-bg, var(--color-ink));
+}
+
+/* 메인 구역 제목과 '전체 보기' 글자. 굵기·자간·대문자 여부는 화면 모양 묶음(에디토리얼/소프트)이 정한다 */
+.section-heading {
+  font-weight: var(--heading-weight, 800);
+  text-transform: var(--heading-transform, uppercase);
+  letter-spacing: var(--heading-tracking, 0.06em);
+}
+.section-more {
+  letter-spacing: var(--label-tracking, 0.2em);
+}
+
+/* 상품 사진 상자: 소프트 묶음에서만 모서리를 둥글린다 */
+.product-thumb {
+  border-radius: var(--thumb-radius, 0px);
+}
+
+/* 메뉴 글자 아래에서 왼쪽→오른쪽으로 그어지는 밑줄 */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 22px;
+  height: 1.5px;
+  background: var(--header-accent, var(--color-brand));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+/* 지금 보고 있는 분류는 밑줄을 그어 둔다 */
+.nav-link[aria-current="page"]::after,
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-25%);
+  }
+}
+.marquee-track {
+  animation: marquee 36s linear infinite;
+}
+
+/* 화면에 들어올 때 살짝 올라오며 나타남 (스크롤 연동 애니메이션을 지원하는 브라우저만) */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
