@@ -49,3 +49,7 @@ next-env.d.ts
 
 # 상점 백업 (주문·회원 정보가 들어 있다)
 /backups/
+
+# Vercel CLI 로그인 정보(이 폴더 전용)와 프로젝트 연결 정보
+.vercel-auth/
+.vercel/

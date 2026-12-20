@@ -75,8 +75,7 @@ const supabaseStore = (c: { url: string; key: string; bucket: string }): ImageSt
     const res = await fetch(`${c.url}/storage/v1/object/${encodeURIComponent(c.bucket)}/${name}`, {
       method: "POST",
       headers: {
-        apikey: c.key,
-        Authorization: `Bearer ${c.key}`,
+        ...storageAuth(c.key),
         "Content-Type": type,
         "Cache-Control": "max-age=31536000",
         "x-upsert": "false",
@@ -140,7 +139,10 @@ async function saveBuffer(buf: Buffer, encode: EncodeOptions): Promise<string> {
 //   3) finishLargeUpload: 서버가 임시 파일을 받아 보통 업로드와 똑같이 변환·저장하고 임시 파일을 지운다
 
 const TMP_RE = new RegExp(`^tmp/${ID}$`);
-const storageAuth = (key: string) => ({ apikey: key, Authorization: `Bearer ${key}` });
+// 새 Secret 키(sb_secret_…)는 JWT 가 아니라 apikey 헤더로만 보낸다. 예전 service_role(JWT)은 Bearer 도 함께.
+function storageAuth(key: string): Record<string, string> {
+  return key.startsWith("eyJ") ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key };
+}
 
 /** 로컬 폴더에 저장하는 개발 환경인지 (요청 크기 한도가 없어 큰 파일도 보통 업로드로 받는다) */
 export const usesLocalStore = () => !supabaseConfig() && !process.env.VERCEL;
