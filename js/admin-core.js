@@ -1,12 +1,11 @@
-/* 관리자 핵심: 상품 데이터 읽기/쓰기 · 규칙 검사 · GitHub 커밋
+/* 관리자 핵심: 상품 데이터 읽기/쓰기 · 데이터 형식 확인 · GitHub 커밋
    화면 코드(admin.js)와 분리해 두어 브라우저와 Node 양쪽에서 쓸 수 있다.
-   규칙은 tools/shop.py 와 같다 — 한쪽을 고치면 다른 쪽도 맞춘다. */
+   형식 확인은 tools/shop.py 와 같다 — 한쪽을 고치면 다른 쪽도 맞춘다. */
 (function (root) {
   "use strict";
 
   const PRODUCTS_PATH = "js/products.js";
   const APP_PATH = "js/app.js";
-  const BANNED_PATH = "tools/banned_words.txt";
   const OUT_DIR = "assets/products";
   const MAX_KB = 500;
   const FLOAT_KEYS = ["ar", "fy", "fh"];   // 파이썬이 1.0 처럼 쓰는 소수 항목 (JS 는 1 로 써서 변경분이 생기지 않게 맞춘다)
@@ -28,43 +27,13 @@
     return [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]);
   }
 
-  /* ---------------------------------------------------------------- 금지어 */
-  function parseBanned(text) {
-    return text.split(/\r?\n/).map(l => l.split("#")[0].trim()).filter(Boolean);
-  }
-  const isAscii = s => /^[\x00-\x7f]*$/.test(s);
-  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  function findBanned(text, terms) {
-    const low = String(text).toLowerCase(), squashed = low.replace(/\s+/g, "");
-    const hits = [];
-    for (const t of terms) {
-      const tl = t.toLowerCase();
-      if (isAscii(tl)) {
-        const pat = "(?<![a-z0-9])" + reEsc(tl).replace(/ /g, "[\\s\\-]*") + "(?![a-z0-9])";
-        if (new RegExp(pat).test(low)) hits.push(t);
-      } else {
-        const tk = tl.replace(/\s+/g, "");
-        // 두 글자 표현은 '발레 플랫'→'레플' 같은 오탐을 막으려고 띄어쓰기를 지우지 않은 원문에서만 찾는다
-        if ((tk.length >= 3 ? squashed : low).includes(tk)) hits.push(t);
-      }
-    }
-    return hits;
-  }
-  const TEXT_FIELDS = ["name", "en", "typeKr", "color", "desc", "detail", "sizeNote", "sizeLabel", "origin"];
-  function textsOf(p) {
-    const out = TEXT_FIELDS.map(k => String(p[k] ?? ""));
-    for (const pair of [...(p.points || []), ...(p.spec || [])]) out.push(...pair.map(String));
-    out.push(...(p.sizes || []).map(String));
-    return out;
-  }
-
   /* ---------------------------------------------------------------- 검사 */
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const isInt = v => Number.isInteger(v) && typeof v === "number";
   const validDate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v;
   const offOf = (price, orig) => (isInt(orig) && isInt(price) && orig > 0 ? Math.round((orig - price) / orig * 100) : 0);
 
-  // ctx: { terms, cats, typeMap, paths(Set) | null }
+  // ctx: { cats, typeMap, paths(Set) | null }
   function checkProduct(p, ctx) {
     const e = [], id = p.id || "?";
     for (const k of ["id", "name", "en", "cat", "type", "typeKr", "color", "hex", "price", "img", "bg", "rank", "desc"])
@@ -99,15 +68,10 @@
           e.push(`${id}: '${k}' 는 ["항목", "내용"] 쌍의 목록이어야 합니다`);
       }
       if (!p.spec || !p.spec.length) e.push(`${id}: 상품 정보(spec)가 1줄 이상 있어야 합니다 (소재·크기·구성 등)`);
-      if ((p.points || []).length > 3) e.push(`${id}: 특징(points)은 3개까지입니다`);
-      if ([...String(p.desc ?? "")].length > 40) e.push(`${id}: 한 줄 소개(desc)는 40자 이내로 써 주세요`);
       if (p.orig != null && !isInt(p.stock)) e.push(`${id}: 할인 상품은 남은 수량(stock)이 필요합니다 (핫딜에 표시됨)`);
       const sizes = (p.sizes || []).map(String);
       for (const s of p.soldOut || []) if (!sizes.includes(String(s)) && !(sizes.length === 0 && String(s) === "FREE")) e.push(`${id}: 품절 사이즈 '${s}' 가 사이즈 목록에 없습니다`);
-      if (!/^[A-Z0-9 &'\-.]+$/.test(String(p.en ?? ""))) e.push(`${id}: 영문명(en)은 영어 대문자로 써 주세요 (예: LEATHER TOTE BAG)`);
     }
-    const hits = [...new Set(textsOf(p).flatMap(x => findBanned(x, ctx.terms)))].sort();
-    if (hits.length) e.push(`${id}: 쓸 수 없는 표현이 있습니다 → ${hits.join(", ")}  (다른 브랜드 이름·모델명·복제품 표현 금지)`);
     return e;
   }
   function typeMapOf(list) {
@@ -115,10 +79,10 @@
     for (const p of list) if (!(p.type in m)) m[p.type] = [p.cat, p.typeKr];
     return m;
   }
-  function checkAll(list, { terms, cats, paths }) {
+  function checkAll(list, { cats, paths }) {
     const errors = [], ids = new Set();
     for (const p of list) { if (ids.has(p.id)) errors.push(`${p.id}: 상품 ID 가 중복됩니다`); ids.add(p.id); }
-    const ctx = { terms, cats, paths, typeMap: typeMapOf(list) };
+    const ctx = { cats, paths, typeMap: typeMapOf(list) };
     for (const p of list) errors.push(...checkProduct(p, ctx));
     return errors;
   }
@@ -130,7 +94,7 @@
   /* ---------------------------------------------------------------- 메인 배너 (js/banners.js) */
   const BANNERS_PATH = "js/banners.js";
   const BANNER_LINK = /^[a-z0-9-]+\.html(\?[^\s"'<>]*)?(#[\w-]*)?$/;
-  const BANNERS_HEAD = `/* 메인 배너 — 관리자 페이지 '배너' 탭에서 고친다. 규칙 검사: tools/shop.py check · js/admin-core.js checkBanners
+  const BANNERS_HEAD = `/* 메인 배너 — 관리자 페이지 '배너' 탭에서 고친다. 형식 확인: tools/shop.py check · js/admin-core.js checkBanners
    img: 배너 사진(정사각형) / id: 상품 사진을 그대로 쓸 때 상품 ID / eye: 작은 제목 / h: 큰 제목 / p: 설명 / to: 누르면 갈 페이지 / hidden: 숨김 */
 window.BANNERS = `;
   function parseBanners(text) {
@@ -140,7 +104,7 @@ window.BANNERS = `;
   }
   const serializeBanners = list => BANNERS_HEAD + JSON.stringify(list, null, 2) + ";\n";
   // tools/shop.py 의 check_banners 와 같은 규칙
-  function checkBanners(list, { products, paths, terms }) {
+  function checkBanners(list, { products, paths }) {
     const e = [], ids = new Set(products.map(p => p.id));
     if (list.length > 8) e.push("배너: 8개까지 넣을 수 있습니다");
     list.forEach((x, i) => {
@@ -150,8 +114,6 @@ window.BANNERS = `;
       if (x.id) { if (!ids.has(x.id)) e.push(`${tag}: 상품 '${x.id}' 이(가) 없습니다`); }
       else if (!x.img || !paths.has(x.img)) e.push(`${tag}: 배너 사진 '${x.img}' 파일이 없습니다`);
       if (x.to && !BANNER_LINK.test(x.to)) e.push(`${tag}: 링크는 사이트 안 페이지만 쓸 수 있습니다 (예: shop.html?cat=가방)`);
-      const hits = findBanned(["eye", "h", "p"].map(k => x[k] || "").join(" "), terms);
-      if (hits.length) e.push(`${tag}: 쓸 수 없는 표현 — ${hits.join(", ")}`);
     });
     return e;
   }
@@ -216,26 +178,26 @@ window.BANNERS = `;
     }
     async latestBuild() { return this.api(`${this.base}/pages/builds/latest`); }
 
-    // 저장소의 최신 상태를 읽어 규칙 검사에 필요한 것을 모은다
+    // 저장소의 최신 상태를 읽어 형식 확인에 필요한 것을 모은다
     async load() {
       const sha = await this.head(), snap = await this.snapshot(sha);
-      const [pText, aText, bText] = await Promise.all([this.readText(snap, PRODUCTS_PATH), this.readText(snap, APP_PATH), this.readText(snap, BANNED_PATH)]);
+      const [pText, aText] = await Promise.all([this.readText(snap, PRODUCTS_PATH), this.readText(snap, APP_PATH)]);
       const data = parseProducts(pText);
-      return { snap, data, cats: parseCats(aText), terms: parseBanned(bText) };
+      return { snap, data, cats: parseCats(aText) };
     }
 
     /* 배너 저장: 커밋 하나. mutate(banners, ctx) → { list, add: [{path, sha}], remove: [path], message } */
     async commitBanners(mutate, { retries = 3, onStep } = {}) {
       for (let attempt = 1; ; attempt++) {
         onStep && onStep(attempt > 1 ? "최신 내용으로 다시 맞추는 중" : "저장소 확인 중");
-        const { snap, data, terms } = await this.load();
+        const { snap, data } = await this.load();
         const cur = snap.files.has(BANNERS_PATH) ? parseBanners(await this.readText(snap, BANNERS_PATH)) : [];
         const out = await mutate(cur, { snap });
         const add = out.add || [], remove = (out.remove || []).filter(p => snap.files.has(p));
         const paths = new Set(snap.files.keys());
         remove.forEach(p => paths.delete(p)); add.forEach(f => paths.add(f.path));
-        const errors = checkBanners(out.list, { products: data.list, paths, terms });
-        if (errors.length) { const err = new GitHubError("규칙 검사를 통과하지 못했습니다", 0); err.errors = errors; throw err; }
+        const errors = checkBanners(out.list, { products: data.list, paths });
+        if (errors.length) { const err = new GitHubError("입력한 내용에 빠지거나 맞지 않는 값이 있어 저장하지 못했습니다", 0); err.errors = errors; throw err; }
         onStep && onStep("저장하는 중");
         const tree = await this.api(`${this.base}/git/trees`, { method: "POST", body: { base_tree: snap.treeSha, tree: [
           { path: BANNERS_PATH, mode: "100644", type: "blob", content: serializeBanners(out.list) },
@@ -263,13 +225,13 @@ window.BANNERS = `;
     async commit(mutate, { retries = 3, onStep } = {}) {
       for (let attempt = 1; ; attempt++) {
         onStep && onStep(attempt > 1 ? "최신 내용으로 다시 맞추는 중" : "저장소 확인 중");
-        const { snap, data, cats, terms } = await this.load();
-        const out = await mutate(data.list.map(p => JSON.parse(JSON.stringify(p))), { snap, cats, terms });
+        const { snap, data, cats } = await this.load();
+        const out = await mutate(data.list.map(p => JSON.parse(JSON.stringify(p))), { snap, cats });
         const add = out.add || [], remove = (out.remove || []).filter(p => snap.files.has(p));
         const paths = new Set(snap.files.keys());
         remove.forEach(p => paths.delete(p)); add.forEach(f => paths.add(f.path));
-        const errors = checkAll(out.list, { terms, cats, paths });
-        if (errors.length) { const err = new GitHubError("규칙 검사를 통과하지 못했습니다", 0); err.errors = errors; throw err; }
+        const errors = checkAll(out.list, { cats, paths });
+        if (errors.length) { const err = new GitHubError("입력한 내용에 빠지거나 맞지 않는 값이 있어 저장하지 못했습니다", 0); err.errors = errors; throw err; }
         const text = serializeProducts({ prefix: data.prefix, list: out.list, suffix: data.suffix });
         onStep && onStep("저장하는 중");
         const tree = await this.api(`${this.base}/git/trees`, { method: "POST", body: { base_tree: snap.treeSha, tree: [
@@ -289,7 +251,7 @@ window.BANNERS = `;
     }
   }
 
-  const api = { PRODUCTS_PATH, BANNERS_PATH, parseBanners, serializeBanners, checkBanners, OUT_DIR, MAX_KB, parseProducts, serializeProducts, parseCats, parseBanned, findBanned, checkProduct, checkAll, typeMapOf, nextId, offOf, b64ToText, bytesToB64, Repo, GitHubError };
+  const api = { PRODUCTS_PATH, BANNERS_PATH, parseBanners, serializeBanners, checkBanners, OUT_DIR, MAX_KB, parseProducts, serializeProducts, parseCats, checkProduct, checkAll, typeMapOf, nextId, offOf, b64ToText, bytesToB64, Repo, GitHubError };
   root.AdminCore = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -39,7 +39,7 @@
   }, true);
   const img = (path, alt = "") => `<img src="${esc(path)}" data-raw="${esc(rawUrl(path))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-  const S = { repo: null, list: [], cats: [], terms: [], paths: new Set(), warn: [], filter: "all", q: "", busy: 0, ed: null, deploy: null, view: "products" };
+  const S = { repo: null, list: [], cats: [], paths: new Set(), warn: [], filter: "all", q: "", busy: 0, ed: null, deploy: null, view: "products" };
   const VIEWS = [["products", "상품"], ["banners", "배너"], ["orders", "주문 · 배송"], ["sales", "매출"]];
 
   /* ---------------------------------------------------------------- 진행 · 알림 */
@@ -134,9 +134,9 @@
     clearToken(); S.deploy = null; closeEditor(true); renderLogin(msg);
   }
   async function loadAll(repo) {
-    const { snap, data, cats, terms } = await repo.load();
-    S.list = data.list; S.cats = cats; S.terms = terms; S.paths = new Set(snap.files.keys());
-    S.warn = C.checkAll(S.list, { terms, cats, paths: S.paths });
+    const { snap, data, cats } = await repo.load();
+    S.list = data.list; S.cats = cats; S.paths = new Set(snap.files.keys());
+    S.warn = C.checkAll(S.list, { cats, paths: S.paths });
   }
 
   /* ---------------------------------------------------------------- 목록 */
@@ -467,7 +467,7 @@
         <button class="btn sm" type="button" data-close>닫기</button></header>
       <form class="body" id="edf" novalidate>
         <section>
-          <h3>사진 <small>첫 장이 대표 사진 · 최대 ${MAX_PHOTOS}장 · 직접 찍은 사진만 (다른 브랜드 로고·태그가 보이면 안 돼요)</small></h3>
+          <h3>사진 <small>첫 장이 대표 사진 · 최대 ${MAX_PHOTOS}장</small></h3>
           <div class="photos" id="photos"></div>
           <div class="fitrow">
             <span>정사각형 만들기</span>
@@ -748,15 +748,13 @@
       imgs: ed.photos.map((ph, i) => ph.kind === "old" ? ph.path : `new/${i}`), bg: "#ffffff", rank: 1,
     });
     if (!ed.photos.length) { draft.img = "new/0"; draft.imgs = []; }
-    const rule = C.checkProduct(draft, { terms: S.terms, cats: S.cats, typeMap: C.typeMapOf(others), paths: null })
+    const rule = C.checkProduct(draft, { cats: S.cats, typeMap: C.typeMapOf(others), paths: null })
       .map(x => x.replace(/^[^:]+: /, ""))
       .filter(x => !/사진\(imgs\)|대표 사진\(img\)|'img' 값|'type' 값|'hex' 값|'(name|en|desc|price|typeKr|color)' 값|남은 수량\(stock\)|'(spec|points)' 는|상품 정보\(spec\)가/.test(x));
     const errs = [...localErrors(F), ...emptyErrors(F), ...rule];
-    const banned = rule.some(x => x.includes("쓸 수 없는 표현"));
     const box = $("#errs");
     if (box) {
-      const show = ed.tried || banned;
-      const list = show ? (ed.tried ? errs : errs.filter(x => x.includes("쓸 수 없는 표현"))) : [];
+      const list = ed.tried ? errs : [];
       box.hidden = !list.length;
       box.innerHTML = list.map(x => `<li>${esc(x)}</li>`).join("");
     }
@@ -777,7 +775,7 @@
     const F = fields();
     $("#typeCode").hidden = !(F.typeKr && F.newType);
     const n = [...F.desc].length, cnt = $("#descCount");
-    cnt.textContent = `${n} / 40`; cnt.classList.toggle("over", n > 40);
+    cnt.textContent = `${n}자 (40자 이내 권장)`;
     const kc = known().colors[F.color];
     $("#hexNote").textContent = !F.color ? "" : kc ? "기존 컬러 색상을 썼어요" : ed.hexTouched ? "새 컬러" : "처음 쓰는 컬러예요 — 색을 골라 주세요";
     $("#priceNote").textContent = Number.isInteger(F.price) && Number.isInteger(F.orig) && F.orig > F.price

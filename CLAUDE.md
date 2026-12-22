@@ -31,10 +31,10 @@
 
 ## 관리자 페이지 (`admin.html`)
 
-대표님이 브라우저에서 직접 상품을 등록·수정·숨김·삭제한다. 저장하면 GitHub 토큰으로 `master`에 바로 커밋된다 (`js/admin.js` 화면, `js/admin-core.js` 저장·규칙 검사).
+대표님이 브라우저에서 직접 상품을 등록·수정·숨김·삭제한다. 저장하면 GitHub 토큰으로 `master`에 바로 커밋된다 (`js/admin.js` 화면, `js/admin-core.js` 저장·데이터 형식 확인).
 
 - 그래서 원격 `master`가 로컬보다 앞서 있을 수 있다. 아래 작업 흐름대로 항상 먼저 받는다.
-- 규칙 검사는 `tools/shop.py`와 `js/admin-core.js` 두 곳에 있다. 한쪽 규칙을 고치면 다른 쪽도 맞춘다 (금지어는 `tools/banned_words.txt` 하나를 같이 씀).
+- 데이터 형식 확인(빠진 값·없는 사진 등)은 `tools/shop.py`와 `js/admin-core.js` 두 곳에 있다. 한쪽을 고치면 다른 쪽도 맞춘다. 금지어·글자 수 자동 검사는 운영 책임자 요청으로 뺐다 (다시 넣지 않는다).
 - 상품에 `hidden: true`가 있으면 사이트 전체에서 안 보인다 (`js/app.js`가 걸러냄).
 
 ## 쇼핑몰 서버 (회원 · 주문 · 결제)
@@ -42,4 +42,4 @@
 - 상품 · 배너는 GitHub(`js/products.js`, `js/banners.js`), 회원 · 쿠폰 · 적립금 · 주문은 Supabase. 연결 방법과 구조는 `docs/shop-setup.md`.
 - `js/config.js`가 비어 있으면 결제 · 회원 없이 시안으로 동작한다. 여기에는 공개 키만 넣는다 (토스 시크릿 키 · Supabase service role 키는 절대 커밋하지 않는다).
 - 결제 금액 규칙은 `js/checkout.js`(화면 표시)와 `supabase/functions/_shared/pricing.ts`(실제 금액) 두 곳에 있다. 한쪽을 고치면 다른 쪽도 맞춘다.
-- 배너 규칙 검사도 `tools/shop.py`(check_banners)와 `js/admin-core.js`(checkBanners) 두 곳.
+- 배너 형식 확인도 `tools/shop.py`(check_banners)와 `js/admin-core.js`(checkBanners) 두 곳.

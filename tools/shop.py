@@ -1,7 +1,7 @@
 """CLEMENT 상품 관리 도구
 
   python tools/shop.py add inbox/<폴더> [--dry-run]   폴더의 product.json + 사진으로 상품 등록
-  python tools/shop.py check                         전체 상품 데이터 규칙 검사
+  python tools/shop.py check                         전체 상품 데이터 형식 확인 (빠진 값·없는 사진 등)
   python tools/shop.py remove <상품ID>                상품 삭제 (등록한 사진 폴더도 삭제)
   python tools/shop.py list [--real]                 상품 목록
 
@@ -18,7 +18,6 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "js", "products.js")
 APP = os.path.join(ROOT, "js", "app.js")
-BANNED = os.path.join(ROOT, "tools", "banned_words.txt")
 OUT_DIR = "assets/products"          # 등록한 사진이 저장되는 곳 (사이트 기준 경로)
 
 PHOTO_EXT = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
@@ -30,7 +29,6 @@ MAX_KB = 500                          # 사진 한 장 최대 용량
 REQUIRED_NEW = ["name", "en", "cat", "typeKr", "color", "price", "desc", "spec", "origin"]
 ALLOWED_NEW = set(REQUIRED_NEW) | {"type", "hex", "orig", "stock", "dealEnd", "detail", "points", "sizes", "sizeLabel",
                                     "soldOut", "sizeNote", "isNew", "photos", "fit"}
-TEXT_FIELDS = ["name", "en", "typeKr", "color", "desc", "detail", "sizeNote", "sizeLabel", "origin"]
 
 
 # ---------------------------------------------------------------- 데이터 읽기/쓰기
@@ -62,42 +60,6 @@ def site_path_exists(rel):
     return os.path.isfile(cur)
 
 
-# ---------------------------------------------------------------- 금지어
-def banned_terms():
-    terms = []
-    for line in io.open(BANNED, encoding="utf-8"):
-        t = line.split("#", 1)[0].strip()
-        if t:
-            terms.append(t)
-    return terms
-
-
-def find_banned(text, terms):
-    low = text.lower()
-    squashed = re.sub(r"\s+", "", low)
-    hits = []
-    for t in terms:
-        tl = t.lower()
-        if all(ord(c) < 128 for c in tl):
-            pat = r"(?<![a-z0-9])" + re.escape(tl).replace(r"\ ", r"[\s\-]*") + r"(?![a-z0-9])"
-            if re.search(pat, low):
-                hits.append(t)
-        else:
-            tk = re.sub(r"\s+", "", tl)
-            # 띄어쓰기로 피해 가는 경우(루이 비통)도 잡되, 두 글자 표현은 '발레 플랫'→'레플' 같은 오탐이 나서 원문에서만 찾는다
-            if tk in (squashed if len(tk) >= 3 else low):
-                hits.append(t)
-    return hits
-
-
-def texts_of(p):
-    out = [str(p.get(k) or "") for k in TEXT_FIELDS]
-    for pair in (p.get("points") or []) + (p.get("spec") or []):
-        out += [str(x) for x in pair]
-    out += [str(x) for x in (p.get("sizes") or [])]
-    return out
-
-
 # ---------------------------------------------------------------- 검사
 def valid_date(v):
     import datetime
@@ -110,7 +72,7 @@ def valid_date(v):
         return False
 
 
-def check_product(p, terms, cat_list, type_map, real_rules=True):
+def check_product(p, cat_list, type_map, real_rules=True):
     """상품 하나를 검사해 오류 목록을 돌려준다"""
     e = []
     pid = p.get("id", "?")
@@ -169,29 +131,20 @@ def check_product(p, terms, cat_list, type_map, real_rules=True):
                 e.append(f"{pid}: '{k}' 는 [\"항목\", \"내용\"] 쌍의 목록이어야 합니다")
         if not p.get("spec"):
             e.append(f"{pid}: 상품 정보(spec)가 1줄 이상 있어야 합니다 (소재·크기·구성 등)")
-        if len(p.get("points") or []) > 3:
-            e.append(f"{pid}: 특징(points)은 3개까지입니다")
-        if len(str(p.get("desc", ""))) > 40:
-            e.append(f"{pid}: 한 줄 소개(desc)는 40자 이내로 써 주세요")
         if p.get("orig") is not None and not isinstance(p.get("stock"), int):
             e.append(f"{pid}: 할인 상품은 남은 수량(stock)이 필요합니다 (핫딜에 표시됨)")
         sizes = [str(x) for x in (p.get("sizes") or [])]
         for s in p.get("soldOut") or []:
             if str(s) not in sizes and not (not sizes and str(s) == "FREE"):   # 단일 사이즈 상품의 전체 품절은 "FREE"
                 e.append(f"{pid}: 품절 사이즈 '{s}' 가 사이즈 목록에 없습니다")
-        if not re.fullmatch(r"[A-Z0-9 &'\-.]+", str(p.get("en", ""))):
-            e.append(f"{pid}: 영문명(en)은 영어 대문자로 써 주세요 (예: LEATHER TOTE BAG)")
 
-    hits = sorted({h for txt in texts_of(p) for h in find_banned(txt, terms)})
-    if hits:
-        e.append(f"{pid}: 쓸 수 없는 표현이 있습니다 → {', '.join(hits)}  (다른 브랜드 이름·모델명·복제품 표현 금지)")
     return e
 
 
 def check_all(products=None, quiet=False):
     if products is None:
         _, products, _ = load()
-    terms, cat_list = banned_terms(), cats()
+    cat_list = cats()
     errors, ids, type_map = [], set(), {}
     for p in products:
         if p.get("id") in ids:
@@ -200,8 +153,8 @@ def check_all(products=None, quiet=False):
     for p in products:   # 종류 → (카테고리, 한글명) 은 먼저 나온 상품 기준
         type_map.setdefault(p.get("type"), (p.get("cat"), p.get("typeKr")))
     for p in products:
-        errors += check_product(p, terms, cat_list, type_map)
-    errors += check_banners(products, terms)
+        errors += check_product(p, cat_list, type_map)
+    errors += check_banners(products)
     if not quiet:
         real = sum(1 for p in products if p.get("real"))
         if errors:
@@ -218,7 +171,7 @@ BANNERS = os.path.join(ROOT, "js", "banners.js")
 BANNER_LINK = re.compile(r"[a-z0-9-]+\.html(\?[^\s\"'<>]*)?(#[\w-]*)?")
 
 
-def check_banners(products, terms):
+def check_banners(products):
     """배너 파일 검사 — js/admin-core.js 의 checkBanners 와 같은 규칙"""
     if not os.path.exists(BANNERS):
         return []
@@ -244,9 +197,6 @@ def check_banners(products, terms):
             e.append(f"{tag}: 배너 사진 '{x.get('img')}' 파일이 없습니다")
         if x.get("to") and not BANNER_LINK.fullmatch(x["to"]):
             e.append(f"{tag}: 링크는 사이트 안 페이지만 쓸 수 있습니다 (예: shop.html?cat=가방)")
-        hits = find_banned(" ".join(str(x.get(k, "")) for k in ("eye", "h", "p")), terms)
-        if hits:
-            e.append(f"{tag}: 쓸 수 없는 표현 — {', '.join(hits)}")
     return e
 
 
@@ -386,11 +336,11 @@ def cmd_add(folder, dry):
             entry[k] = spec[k]
 
     # 사진 저장 전에 데이터 규칙부터 검사 (사진 파일 존재 검사는 저장 후에)
-    terms, cat_list = banned_terms(), cats()
+    cat_list = cats()
     type_map = {}
     for p in products:
         type_map.setdefault(p["type"], (p["cat"], p["typeKr"]))
-    pre = [x for x in check_product(entry, terms, cat_list, type_map) if "파일이 없습니다" not in x]
+    pre = [x for x in check_product(entry, cat_list, type_map) if "파일이 없습니다" not in x]
     if pre:
         sys.exit("등록할 수 없습니다:\n  - " + "\n  - ".join(pre))
 
